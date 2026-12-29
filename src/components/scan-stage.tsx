@@ -735,11 +735,11 @@ export function ScanStage() {
               lastScan.ledStatus === "none_detected" &&
               activeBranch !== "general_no_led" && (
                 <div className="space-y-3">
-                  {!detectedPostCode && (
-                    <div className="lens-card space-y-2.5 rounded-2xl p-3.5">
-                      <p className="text-sm font-semibold text-[#f3f4f6]">
-                        No motherboard debug light detected
-                      </p>
+                  <div className="lens-card space-y-2.5 rounded-2xl p-3.5">
+                    <p className="text-sm font-semibold text-[#f3f4f6]">
+                      No motherboard debug light detected
+                    </p>
+                    {!detectedPostCode && (
                       <form onSubmit={handleManualPostCodeSubmit} className="space-y-2" noValidate>
                         <label
                           htmlFor="manual-post-code-none"
@@ -773,8 +773,8 @@ export function ScanStage() {
                           </p>
                         )}
                       </form>
-                    </div>
-                  )}
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => openCamera("led_closeup")}

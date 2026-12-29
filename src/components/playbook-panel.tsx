@@ -85,7 +85,7 @@ export function PlaybookPanel() {
       <div className="flex items-center justify-between gap-2">
         <span className="text-[12.5px] font-medium text-[#aeb2bc]">{branchLabel}</span>
         <span className="text-xs text-[#8f94a0] tabular-nums">
-          {safeIndex + 1} / {steps.length}
+          Step {safeIndex + 1} of {steps.length}
         </span>
       </div>
 
@@ -103,7 +103,7 @@ export function PlaybookPanel() {
       {/* Inline Power-Off Safety Gate with machined chrome switch */}
       {activeStep.requiresPowerOff && (
         <label
-          className={`lens-tactile flex cursor-pointer items-center justify-between gap-3 rounded-[15px] p-3.5 ${
+          className={`lens-tactile relative flex cursor-pointer items-center justify-between gap-3 rounded-[15px] p-3.5 ${
             safetyConfirmed
               ? "border border-white/10 bg-[#060709]"
               : "lens-card border-white/[0.14]"
@@ -113,7 +113,7 @@ export function PlaybookPanel() {
             type="checkbox"
             checked={safetyConfirmed}
             onChange={(event) => setSafetyConfirmed(event.target.checked)}
-            className="peer sr-only"
+            className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
           <div className="space-y-0.5">
             <p
