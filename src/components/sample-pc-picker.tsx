@@ -98,7 +98,7 @@ export function SamplePcPicker({
       </button>
 
       {open && (
-        <div className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-2.5">
+        <div className="max-h-72 space-y-2 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900/70 p-2.5">
           {SAMPLE_PC_SCENARIOS.map((scenario) => {
             const isLoading = loadingSampleId === scenario.id;
             return (
