@@ -59,10 +59,8 @@ export function BeepDecoder() {
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(pattern.id)}
-                className={`lens-tactile flex flex-col items-start gap-2.5 rounded-2xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                  isSelected
-                    ? "border border-white/35 bg-[#191b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
-                    : "lens-card hover:border-white/[0.18]"
+                className={`lens-tactile flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                  isSelected ? "lens-card-selected" : "lens-card hover:border-white/[0.18]"
                 }`}
               >
                 <span className="flex items-center gap-1.5" aria-hidden="true">
@@ -76,10 +74,20 @@ export function BeepDecoder() {
                   ))}
                 </span>
                 <span className="space-y-0.5">
-                  <span className="block text-[14.5px] font-semibold text-[#f3f4f6]">
+                  <span
+                    className={`block text-[14.5px] font-semibold ${
+                      isSelected ? "lens-selected-title" : "text-[#f3f4f6]"
+                    }`}
+                  >
                     {pattern.label}
                   </span>
-                  <span className="block text-[12.5px] text-[#8f94a0]">{pattern.title}</span>
+                  <span
+                    className={`block text-[12.5px] ${
+                      isSelected ? "lens-selected-sub" : "text-[#8f94a0]"
+                    }`}
+                  >
+                    {pattern.title}
+                  </span>
                 </span>
               </button>
             );

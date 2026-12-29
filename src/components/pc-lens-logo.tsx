@@ -31,11 +31,11 @@ export function PcLensLogo({ size = 36, className }: PcLensLogoProps) {
           y2="62"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="28%" stopColor="#cfd5e0" />
-          <stop offset="52%" stopColor="#22262e" />
-          <stop offset="76%" stopColor="#e9ecf2" />
-          <stop offset="100%" stopColor="#585f6d" />
+          <stop offset="0%" style={{ stopColor: "var(--logo-stop-1)" }} />
+          <stop offset="28%" style={{ stopColor: "var(--logo-stop-2)" }} />
+          <stop offset="52%" style={{ stopColor: "var(--logo-stop-3)" }} />
+          <stop offset="76%" style={{ stopColor: "var(--logo-stop-4)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--logo-stop-5)" }} />
         </linearGradient>
         <linearGradient
           id={gradSecondary}
@@ -45,10 +45,10 @@ export function PcLensLogo({ size = 36, className }: PcLensLogoProps) {
           y2="70"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#f3f5f8" />
-          <stop offset="38%" stopColor="#17191f" />
-          <stop offset="68%" stopColor="#bfc6d4" />
-          <stop offset="100%" stopColor="#0b0c10" />
+          <stop offset="0%" style={{ stopColor: "var(--logo-stop-2a)" }} />
+          <stop offset="38%" style={{ stopColor: "var(--logo-stop-2b)" }} />
+          <stop offset="68%" style={{ stopColor: "var(--logo-stop-2c)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--logo-stop-2d)" }} />
         </linearGradient>
       </defs>
       <g transform="translate(60 60)">
@@ -56,13 +56,13 @@ export function PcLensLogo({ size = 36, className }: PcLensLogoProps) {
           <path
             d="M-8 -18 C-4 -38 14 -50 39 -46 C22 -38 14 -24 12 -6 C28 -18 42 -16 50 -2 C32 -6 16 -2 4 10 Z"
             fill={`url(#${gradPrimary})`}
-            stroke="#ffffff"
+            stroke="var(--logo-stroke)"
             strokeOpacity="0.32"
             strokeWidth="0.9"
           />
           <path
             d="M-6 -19 C-2 -36 14 -47 36 -44 C20 -36 13 -24 11 -10"
-            stroke="#ffffff"
+            stroke="var(--logo-highlight)"
             strokeOpacity="0.82"
             strokeWidth="1.2"
             strokeLinecap="round"
@@ -72,13 +72,13 @@ export function PcLensLogo({ size = 36, className }: PcLensLogoProps) {
           <path
             d="M-8 -18 C-4 -38 14 -50 39 -46 C22 -38 14 -24 12 -6 C28 -18 42 -16 50 -2 C32 -6 16 -2 4 10 Z"
             fill={`url(#${gradSecondary})`}
-            stroke="#ffffff"
+            stroke="var(--logo-stroke)"
             strokeOpacity="0.28"
             strokeWidth="0.9"
           />
           <path
             d="M-6 -19 C-2 -36 14 -47 36 -44 C20 -36 13 -24 11 -10"
-            stroke="#e5e9f0"
+            stroke="var(--logo-highlight)"
             strokeOpacity="0.72"
             strokeWidth="1.1"
             strokeLinecap="round"
@@ -88,19 +88,19 @@ export function PcLensLogo({ size = 36, className }: PcLensLogoProps) {
           <path
             d="M-8 -18 C-4 -38 14 -50 39 -46 C22 -38 14 -24 12 -6 C28 -18 42 -16 50 -2 C32 -6 16 -2 4 10 Z"
             fill={`url(#${gradPrimary})`}
-            stroke="#ffffff"
+            stroke="var(--logo-stroke)"
             strokeOpacity="0.26"
             strokeWidth="0.9"
           />
           <path
             d="M-6 -19 C-2 -36 14 -47 36 -44 C20 -36 13 -24 11 -10"
-            stroke="#ffffff"
+            stroke="var(--logo-highlight)"
             strokeOpacity="0.65"
             strokeWidth="1"
             strokeLinecap="round"
           />
         </g>
-        <circle cx="0" cy="0" r="10.5" fill="#040406" />
+        <circle cx="0" cy="0" r="10.5" fill="var(--bg-base)" />
       </g>
     </svg>
   );

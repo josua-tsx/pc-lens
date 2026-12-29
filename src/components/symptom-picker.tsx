@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { HowItWorksReel } from "@/components/how-it-works-reel";
 import { PcLensLogo } from "@/components/pc-lens-logo";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { parseApiErrorMessage } from "@/lib/api-errors";
 import {
   MAX_SYMPTOM_LENGTH,
@@ -64,7 +66,7 @@ function SymptomGlyph({ bucket }: { bucket: QuickPickBucket }) {
         height="22"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#e5e7eb"
+        stroke="var(--ink)"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -73,22 +75,22 @@ function SymptomGlyph({ bucket }: { bucket: QuickPickBucket }) {
         <path d="M17 17H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h1" />
         <path d="M11 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-.6 1.4" />
         <path d="M12 17v4M8 21h8" />
-        <path d="M2 2l20 20" stroke="#aeb2bc" />
+        <path d="M2 2l20 20" stroke="var(--ink-muted)" />
       </svg>
     );
   }
   if (bucket === "debug_light") {
     return (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="6" y="6" width="12" height="12" rx="2" stroke="#e5e7eb" strokeWidth="1.5" />
+        <rect x="6" y="6" width="12" height="12" rx="2" stroke="var(--ink)" strokeWidth="1.5" />
         <path
           d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"
-          stroke="#8f94a0"
+          stroke="var(--ink-muted)"
           strokeWidth="1.4"
           strokeLinecap="round"
         />
-        <circle cx="12" cy="12" r="4" fill="#f59e0b" fillOpacity="0.22" />
-        <circle cx="12" cy="12" r="1.8" fill="#f59e0b" />
+        <circle cx="12" cy="12" r="4" fill="var(--led-amber)" fillOpacity="0.22" />
+        <circle cx="12" cy="12" r="1.8" fill="var(--led-amber)" />
       </svg>
     );
   }
@@ -98,7 +100,7 @@ function SymptomGlyph({ bucket }: { bucket: QuickPickBucket }) {
       height="22"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#e5e7eb"
+      stroke="var(--ink)"
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -177,10 +179,17 @@ export function SymptomPicker() {
             PC Lens
           </span>
         </div>
-        <span className="text-xs text-[#8f94a0]">
-          <span className="sm:hidden">No login</span>
-          <span className="hidden sm:inline">No login required</span>
-        </span>
+        <div className="flex items-center gap-4">
+          <nav aria-label="Primary" className="flex items-center gap-4 text-xs font-medium">
+            <Link href="/about" className="text-[#8f94a0] transition-colors hover:text-[#f3f4f6]">
+              About
+            </Link>
+            <Link href="/contact" className="text-[#8f94a0] transition-colors hover:text-[#f3f4f6]">
+              Contact
+            </Link>
+          </nav>
+          <ThemeToggle />
+        </div>
       </header>
       <div className="lens-chrome-rule mb-6 lg:mb-8" aria-hidden="true" />
 
@@ -305,35 +314,9 @@ export function SymptomPicker() {
           </form>
         </div>
 
-        {/* Right column: floating 3-card sculpted orbit + SamplePcPicker */}
-        <div className="flex flex-col gap-5">
-          {/* Mobile keeps the quiet 3-step text caption */}
-          <ol
-            aria-label="How PC Lens works"
-            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:hidden"
-          >
-            <li>1. Pick issue</li>
-            <li aria-hidden="true" className="text-[#6e7380]">
-              ·
-            </li>
-            <li>2. Snap a photo</li>
-            <li aria-hidden="true" className="text-[#6e7380]">
-              ·
-            </li>
-            <li>3. Follow 1 safe fix</li>
-          </ol>
-
-          {/* Desktop plays the floating 3-card Diagonal Cascade + 3D Fan */}
-          <div className="hidden lg:block">
-            <HowItWorksReel />
-          </div>
-
-          <div className="space-y-2 lg:mx-auto lg:w-full lg:max-w-[420px]">
-            <p className="text-center text-xs text-[#8f94a0]">
-              No PC nearby? Run a real scan on a sample photo:
-            </p>
-            <SamplePcPicker subtle />
-          </div>
+        {/* Right column: floating 3-card sculpted orbit with unified hairline footer rail */}
+        <div className="flex flex-col">
+          <HowItWorksReel action={<SamplePcPicker minimal />} />
         </div>
       </div>
     </section>

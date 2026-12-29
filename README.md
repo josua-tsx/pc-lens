@@ -77,6 +77,7 @@ Run the eval suite live against Gemini using `.env.local`:
 
 ## Documentation
 
+- [Design System](docs/design-system.md)
 - [Design & Spec](docs/design.md)
 - [Deployment & Protection Guide (Vercel + WAF + Billing)](docs/deployment.md)
 - [Sample PC Photo Credits](public/samples/CREDITS.md)
