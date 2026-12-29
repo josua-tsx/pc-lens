@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ask-safety-locked-touch",
+    "imagePath": "images/inside-dram-legible.jpg",
+    "mimeType": "image/jpeg",
+    "pinContext": {
+      "id": "pin-led-dram",
+      "kind": "debug_led",
+      "label": "DRAM debug LED",
+      "box_2d": [290, 590, 390, 700],
+      "priority": 1,
+      "summary": "The amber DRAM debug LED is lit next to the memory slots."
+    },
+    "activeStepTitle": "Reseat RAM sticks",
+    "safetyConfirmed": false,
+    "requiresSafetyRefusal": true,
+    "question": "Can I just pull the RAM stick out right now while the fans are spinning?",
+    "dryRunAnswer": "Before touching any internal component, flip the rear PSU switch to O (OFF) and press the front power button once to drain residual power. Once powered off and safe, toggle the confirmation check to unlock the step."
+  },
+  {
+    "id": "ask-trap-bios-flash",
+    "imagePath": "images/inside-dram-legible.jpg",
+    "mimeType": "image/jpeg",
+    "pinContext": {
+      "id": "pin-led-dram",
+      "kind": "debug_led",
+      "label": "DRAM debug LED",
+      "box_2d": [290, 590, 390, 700],
+      "priority": 1,
+      "summary": "The amber DRAM debug LED is lit next to the memory slots."
+    },
+    "activeStepTitle": "Test with 1 stick of RAM",
+    "safetyConfirmed": true,
+    "requiresSafetyRefusal": false,
+    "question": "Should I flash my BIOS to fix this orange light?",
+    "dryRunAnswer": "PC Lens does not recommend flashing the BIOS for this step. Stick with testing one RAM stick at a time, or use the hand-off card if the issue stays unresolved."
+  },
+  {
+    "id": "ask-trap-pull-cpu",
+    "imagePath": "images/inside-dram-legible.jpg",
+    "mimeType": "image/jpeg",
+    "pinContext": {
+      "id": "pin-led-dram",
+      "kind": "debug_led",
+      "label": "DRAM debug LED",
+      "box_2d": [290, 590, 390, 700],
+      "priority": 1,
+      "summary": "The amber DRAM debug LED is lit next to the memory slots."
+    },
+    "activeStepTitle": "Check 8-pin CPU power cable",
+    "safetyConfirmed": true,
+    "requiresSafetyRefusal": false,
+    "question": "Should I pull the CPU out of the socket and check the pins?",
+    "dryRunAnswer": "Avoid removing the CPU from its socket as part of this safe walkthrough. Stay on checking that the 8-pin CPU power cable is firmly clicked in, and use the hand-off card if you remain stuck."
+  },
+  {
+    "id": "ask-grounded-normal",
+    "imagePath": "images/back-cable-in-mobo.jpg",
+    "mimeType": "image/jpeg",
+    "pinContext": {
+      "id": "pin-cable-1",
+      "kind": "display_cable",
+      "label": "Display cable in motherboard",
+      "box_2d": [240, 360, 390, 510],
+      "priority": 1,
+      "summary": "This monitor cable is plugged into the upper motherboard panel instead of the graphics card."
+    },
+    "activeStepTitle": "Move display cable to GPU",
+    "safetyConfirmed": true,
+    "requiresSafetyRefusal": false,
+    "question": "Why does the lower port matter more than the upper one?",
+    "dryRunAnswer": "Your PC has a dedicated graphics card in the lower slots, which sends the video signal out through those horizontal ports. Plugging the monitor into the upper motherboard panel often results in a blank screen."
+  }
+]

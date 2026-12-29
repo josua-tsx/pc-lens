@@ -14,7 +14,8 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
-    "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e"
+    "test": "pnpm test:unit && pnpm test:integration && pnpm test:e2e",
+    "eval": "node --import ./eval/loader.mjs eval/run.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

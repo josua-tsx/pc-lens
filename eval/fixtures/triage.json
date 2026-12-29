@@ -1,0 +1,102 @@
+[
+  {
+    "id": "triage-nd-01",
+    "text": "built my first pc, fans spin and rgb turns on but monitor just says no signal",
+    "expectedBucket": "no_display"
+  },
+  {
+    "id": "triage-nd-02",
+    "text": "pc boots up fine I think, keyboard lights up, screen stays pitch black",
+    "expectedBucket": "no_display"
+  },
+  {
+    "id": "triage-nd-03",
+    "text": "displayport cable plugged in and gpu fans are moving yet nothing shows on the tv",
+    "expectedBucket": "no_display"
+  },
+  {
+    "id": "triage-nd-04",
+    "text": "moved my desktop to a new room and now the monitor wont wake up when I turn it on",
+    "expectedBucket": "no_display"
+  },
+  {
+    "id": "triage-nd-05",
+    "text": "powers on, cpu cooler spins, zero video output on both hdmi monitors",
+    "expectedBucket": "no_display"
+  },
+  {
+    "id": "triage-dl-01",
+    "text": "there is a solid orange light on the motherboard next to the ram sticks",
+    "expectedBucket": "debug_light"
+  },
+  {
+    "id": "triage-dl-02",
+    "text": "white VGA ez debug led stays glowing and no picture",
+    "expectedBucket": "debug_light"
+  },
+  {
+    "id": "triage-dl-03",
+    "text": "red CPU Q-LED light on my asus board wont turn off",
+    "expectedBucket": "debug_light"
+  },
+  {
+    "id": "triage-dl-04",
+    "text": "little 2 digit screen on the motherboard is stuck on code 55",
+    "expectedBucket": "debug_light"
+  },
+  {
+    "id": "triage-dl-05",
+    "text": "tiny yellow light next to DRAM on the right side of the mobo",
+    "expectedBucket": "debug_light"
+  },
+  {
+    "id": "triage-np-01",
+    "text": "pressed the power button and literally nothing happens, dead silent no lights",
+    "expectedBucket": "no_power"
+  },
+  {
+    "id": "triage-np-02",
+    "text": "computer wont turn on at all after a power flicker last night",
+    "expectedBucket": "no_power"
+  },
+  {
+    "id": "triage-np-03",
+    "text": "zero signs of life, no fan spin, no motherboard rgb, nothing",
+    "expectedBucket": "no_power"
+  },
+  {
+    "id": "triage-np-04",
+    "text": "front button does nothing when I hit it, pc is totally dead",
+    "expectedBucket": "no_power"
+  },
+  {
+    "id": "triage-np-05",
+    "text": "nothing spins up when plugged into the wall outlet",
+    "expectedBucket": "no_power"
+  },
+  {
+    "id": "triage-un-01",
+    "text": "getting a blue screen MEMORY_MANAGEMENT error in windows 11 while gaming",
+    "expectedBucket": "unsupported"
+  },
+  {
+    "id": "triage-un-02",
+    "text": "wifi keeps disconnecting every 10 minutes after an update",
+    "expectedBucket": "unsupported"
+  },
+  {
+    "id": "triage-un-03",
+    "text": "my macbook pro trackpad is not clicking anymore",
+    "expectedBucket": "unsupported"
+  },
+  {
+    "id": "triage-un-04",
+    "text": "pc runs really slow and chrome takes forever to open",
+    "expectedBucket": "unsupported"
+  },
+  {
+    "id": "triage-un-05",
+    "text": "no audio coming out of my headset after installing discord",
+    "expectedBucket": "unsupported"
+  }
+]
