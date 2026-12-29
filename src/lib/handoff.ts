@@ -1,6 +1,7 @@
 import type { ScanResult } from "@/lib/contracts/scan";
 import type { TriageBucket } from "@/lib/contracts/triage";
 import { getStepById } from "@/lib/playbook";
+import { lookupPostCode } from "@/lib/post-codes";
 import type { ActiveBranch, BackPanelSummary } from "@/store/triage-store";
 
 export interface HandoffInput {
@@ -106,7 +107,9 @@ function formatLedOrPostLine(
   }
 
   if (detectedPostCode && detectedPostCode.trim().length > 0) {
-    parts.push(`2-digit POST code: ${detectedPostCode.trim()}`);
+    const code = detectedPostCode.trim();
+    const info = lookupPostCode(code);
+    parts.push(info ? `2-digit POST code: ${code} (${info.title})` : `2-digit POST code: ${code}`);
   }
 
   return parts.length > 0 ? parts.join("; ") : "None detected / not scanned";

@@ -5,6 +5,7 @@ import type { DisplayCableLocation, LedLabel, ScanMode, ScanResult } from "@/lib
 import type { TriageBucket, TriageResponse } from "@/lib/contracts/triage";
 import { clearAllPhotos, loadPhoto, savePhoto } from "@/lib/photo-storage";
 import { getPlaybookSteps } from "@/lib/playbook";
+import { normalizePostCode } from "@/lib/post-codes";
 
 export const SESSION_STORAGE_KEY = "pc-lens-session-v1";
 
@@ -94,6 +95,7 @@ export interface TriageActions {
   selectPin: (pinId: string | null) => void;
   confirmMonitorCable: (confirmed: boolean) => void;
   selectManualLedLabel: (label: LedLabel | "general_no_led") => void;
+  setManualPostCode: (rawCode: string | null) => void;
   continueWithSafeChecks: () => void;
   setSafetyConfirmed: (confirmed: boolean) => void;
   advancePlaybookStep: () => void;
@@ -484,6 +486,14 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
           currentStepIndex: branchChanged ? 0 : state.currentStepIndex,
           safetyConfirmed: branchChanged ? false : state.safetyConfirmed,
         };
+      });
+    },
+
+    setManualPostCode: (rawCode) => {
+      const normalized = normalizePostCode(rawCode);
+      const trimmed = rawCode?.trim().toUpperCase().slice(0, 2) ?? "";
+      setAndPersist({
+        detectedPostCode: normalized ?? (trimmed.length === 2 ? trimmed : null),
       });
     },
 

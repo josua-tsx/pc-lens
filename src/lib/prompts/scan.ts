@@ -133,6 +133,7 @@ Determine:
 - ledLabel: "CPU", "DRAM", "VGA", or "BOOT" when ledStatus is "legible", otherwise null.
 - postCode: exact 2-character code if a 2-digit POST LED display is clearly legible (e.g., "55", "00", "d6"), otherwise null.
 - Pin the glowing debug LED and/or 2-digit POST code display with priority 1 on the primary clue.
+- When clearly visible in the shot, you may also add lower-priority (priority 2-4) "other_part" pins for key landmarks so the user can find them during checks: "24-pin ATX power", "8-pin CPU power", "GPU power connector", or "RAM slots".
 - Set hasDiscreteGpu and displayCableLocation to null.`;
 
     case "led_closeup":

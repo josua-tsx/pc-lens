@@ -1,15 +1,38 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { Lock, LocateFixed } from "lucide-react";
+import type { DetectedPin } from "@/lib/contracts/scan";
 import { getActiveStep, getPlaybookSteps, isInternalBranch } from "@/lib/playbook";
 import { useTriageStore } from "@/store/triage-store";
+
+function findMatchingLandmarkPin(stepId: string, pins: readonly DetectedPin[]): DetectedPin | null {
+  let pattern: RegExp | null = null;
+  if (stepId === "reseat-ram" || stepId === "single-stick-ram") {
+    pattern = /ram|dimm|dram/i;
+  } else if (stepId === "atx-24pin-power") {
+    pattern = /24.?pin|atx/i;
+  } else if (stepId === "cpu-8pin-power") {
+    pattern = /8.?pin|eps|cpu.*power/i;
+  } else if (stepId === "gpu-power-and-seat") {
+    pattern = /gpu|pcie|12vhpwr|graphics/i;
+  } else if (stepId === "boot-drive-cables") {
+    pattern = /m\.?2|sata|ssd|drive/i;
+  }
+  if (!pattern) {
+    return null;
+  }
+  return pins.find((pin) => pattern.test(pin.label)) ?? null;
+}
 
 export function PlaybookPanel() {
   const activeBranch = useTriageStore((state) => state.activeBranch);
   const currentStepIndex = useTriageStore((state) => state.currentStepIndex);
   const completedCheckIds = useTriageStore((state) => state.completedCheckIds);
   const safetyConfirmed = useTriageStore((state) => state.safetyConfirmed);
+  const lastScan = useTriageStore((state) => state.lastScan);
+  const selectedPinId = useTriageStore((state) => state.selectedPinId);
 
+  const selectPin = useTriageStore((state) => state.selectPin);
   const setSafetyConfirmed = useTriageStore((state) => state.setSafetyConfirmed);
   const advancePlaybookStep = useTriageStore((state) => state.advancePlaybookStep);
   const markResolved = useTriageStore((state) => state.markResolved);
@@ -31,6 +54,10 @@ export function PlaybookPanel() {
   const isLastStep = safeIndex === steps.length - 1;
   const branchLabel =
     activeBranch === "general_no_led" ? "Safe checks" : `${activeBranch} light checks`;
+  const matchingPin =
+    lastScan && lastScan.sceneStatus === "ok"
+      ? findMatchingLandmarkPin(activeStep.id, lastScan.pins)
+      : null;
 
   return (
     <div className="space-y-3 border-t border-white/[0.08] pt-4">
@@ -119,9 +146,21 @@ export function PlaybookPanel() {
           className="lens-step-enter lens-card space-y-4 rounded-2xl p-4"
         >
           <div className="space-y-1.5">
-            <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#f3f4f6]">
-              {activeStep.title}
-            </h3>
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#f3f4f6]">
+                {activeStep.title}
+              </h3>
+              {matchingPin && matchingPin.id !== selectedPinId && (
+                <button
+                  type="button"
+                  onClick={() => selectPin(matchingPin.id)}
+                  className="lens-tactile inline-flex shrink-0 items-center gap-1 rounded-[9px] border border-white/[0.12] bg-[#0a0b0e] px-2.5 py-1 text-[11.5px] font-medium text-[#aeb2bc] hover:border-white/25 hover:text-[#f3f4f6]"
+                >
+                  <LocateFixed className="h-3 w-3" aria-hidden="true" />
+                  <span>Locate on photo</span>
+                </button>
+              )}
+            </div>
             <p className="text-[13.5px] leading-relaxed text-[#aeb2bc]">{activeStep.instruction}</p>
           </div>
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Camera, ChevronDown, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { AskDrawer } from "@/components/ask-drawer";
 import { PlaybookPanel } from "@/components/playbook-panel";
 import type { DetectedPin, LedLabel } from "@/lib/contracts/scan";
 import { projectBoxToPin, type Dimensions } from "@/lib/pin-projection";
 import { getPlaybookSteps, isInternalBranch } from "@/lib/playbook";
+import { lookupPostCode, normalizePostCode } from "@/lib/post-codes";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
 
@@ -38,6 +39,7 @@ export function ScanStage() {
   const selectPin = useTriageStore((state) => state.selectPin);
   const confirmMonitorCable = useTriageStore((state) => state.confirmMonitorCable);
   const selectManualLedLabel = useTriageStore((state) => state.selectManualLedLabel);
+  const setManualPostCode = useTriageStore((state) => state.setManualPostCode);
   const continueWithSafeChecks = useTriageStore((state) => state.continueWithSafeChecks);
   const openCamera = useTriageStore((state) => state.openCamera);
   const advanceBackPanelCableToInsideCase = useTriageStore(
@@ -52,6 +54,8 @@ export function ScanStage() {
   const resetSession = useTriageStore((state) => state.resetSession);
 
   const [sheetExpanded, setSheetExpanded] = useState(true);
+  const [manualCodeInput, setManualCodeInput] = useState("");
+  const [manualCodeError, setManualCodeError] = useState<string | null>(null);
   const [containerSize, setContainerSize] = useState<Dimensions>({ width: 0, height: 0 });
   const [naturalSize, setNaturalSize] = useState<Dimensions>({ width: 0, height: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -127,6 +131,20 @@ export function ScanStage() {
     const safeIndex = Math.max(0, Math.min(currentStepIndex, steps.length - 1));
     return steps[safeIndex]?.title ?? null;
   }, [activeBranch, currentStepIndex]);
+
+  const postCodeInfo = useMemo(() => lookupPostCode(detectedPostCode), [detectedPostCode]);
+
+  function handleManualPostCodeSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalized = normalizePostCode(manualCodeInput);
+    if (!normalized) {
+      setManualCodeError("Enter a 2-character hex code (e.g. 55, d6, A2).");
+      return;
+    }
+    setManualCodeError(null);
+    setManualPostCode(normalized);
+    setManualCodeInput("");
+  }
 
   async function handleRetryScan() {
     if (!activePhotoDataUrl || !lastScan || isScanning) {
@@ -261,29 +279,47 @@ export function ScanStage() {
             pins.map((pin, index) => {
               const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
               const isSelected = selectedPin?.id === pin.id;
+              const flipLeft = projected.leftPct > 62;
               return (
-                <button
-                  key={pin.id}
-                  type="button"
-                  onClick={() => {
-                    selectPin(pin.id);
-                    setSheetExpanded(true);
-                  }}
-                  aria-label={`Pin: ${pin.label}`}
-                  aria-pressed={isSelected}
-                  style={
-                    {
-                      left: `${projected.leftPct}%`,
-                      top: `${projected.topPct}%`,
-                      "--pin-index": index,
-                    } as React.CSSProperties
-                  }
-                  className={`lens-pin-drop lens-tactile absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                    isSelected ? "lens-pin-radar z-10" : "z-0"
-                  } ${pinColorClass(pin.kind, isSelected)}`}
-                >
-                  <span>{pin.priority}</span>
-                </button>
+                <Fragment key={pin.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectPin(pin.id);
+                      setSheetExpanded(true);
+                    }}
+                    aria-label={`Pin: ${pin.label}`}
+                    aria-pressed={isSelected}
+                    style={
+                      {
+                        left: `${projected.leftPct}%`,
+                        top: `${projected.topPct}%`,
+                        "--pin-index": index,
+                      } as React.CSSProperties
+                    }
+                    className={`lens-pin-drop lens-tactile absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      isSelected ? "lens-pin-radar z-10" : "z-0"
+                    } ${pinColorClass(pin.kind, isSelected)}`}
+                  >
+                    <span>{pin.priority}</span>
+                  </button>
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: flipLeft
+                          ? `calc(${projected.leftPct}% - 22px)`
+                          : `calc(${projected.leftPct}% + 22px)`,
+                        top: `${projected.topPct}%`,
+                      }}
+                      className={`pointer-events-none absolute z-10 rounded-[7px] border border-white/10 bg-[#08090c]/88 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-[#f3f4f6] shadow-lg backdrop-blur-md ${
+                        flipLeft ? "-translate-x-full -translate-y-1/2" : "-translate-y-1/2"
+                      }`}
+                    >
+                      {pin.label}
+                    </span>
+                  )}
+                </Fragment>
               );
             })}
 
@@ -533,6 +569,56 @@ export function ScanStage() {
               </div>
             )}
 
+            {/* Inside-case / close-up: decoded 2-digit POST / Q-Code card */}
+            {!isBackPanel && lastScan?.sceneStatus === "ok" && detectedPostCode && (
+              <div data-testid="post-code-card" className="lens-card space-y-2 rounded-2xl p-3.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#aeb2bc]">
+                    Recorded 2-digit POST code:{" "}
+                    <span className="font-semibold text-[#f3f4f6] tabular-nums">
+                      {detectedPostCode}
+                    </span>
+                  </span>
+                  <div className="flex items-center gap-2.5">
+                    {postCodeInfo && (
+                      <span className="text-[11.5px] font-medium text-[#8f94a0]">
+                        {postCodeInfo.category}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setManualPostCode(null)}
+                      className="text-[11.5px] font-medium text-[#8f94a0] transition hover:text-[#f3f4f6]"
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
+                {postCodeInfo ? (
+                  <>
+                    <p className="text-sm font-semibold text-[#f3f4f6]">{postCodeInfo.title}</p>
+                    <p className="text-xs leading-relaxed text-[#aeb2bc]">
+                      {postCodeInfo.explanation}
+                    </p>
+                    {postCodeInfo.recommendedBranch &&
+                      activeBranch !== postCodeInfo.recommendedBranch && (
+                        <button
+                          type="button"
+                          onClick={() => selectManualLedLabel(postCodeInfo.recommendedBranch!)}
+                          className="lens-btn-titanium lens-tactile mt-1 flex min-h-9 w-full items-center justify-center rounded-[10px] px-3 text-xs font-semibold"
+                        >
+                          Check {postCodeInfo.recommendedBranch} steps
+                        </button>
+                      )}
+                  </>
+                ) : (
+                  <p className="text-xs leading-relaxed text-[#aeb2bc]">
+                    Board-specific code recorded for your hand-off summary.
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Inside-case / close-up: glowing_illegible */}
             {!isBackPanel &&
               lastScan?.sceneStatus === "ok" &&
@@ -573,6 +659,45 @@ export function ScanStage() {
                       Can&apos;t read / different code
                     </button>
                   </div>
+                  {!detectedPostCode && (
+                    <form
+                      onSubmit={handleManualPostCodeSubmit}
+                      className="space-y-2 border-t border-white/[0.08] pt-3"
+                      noValidate
+                    >
+                      <label
+                        htmlFor="manual-post-code-illegible"
+                        className="block text-xs font-medium text-[#8f94a0]"
+                      >
+                        Have a 2-digit code on your board?
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="manual-post-code-illegible"
+                          type="text"
+                          value={manualCodeInput}
+                          onChange={(event) => {
+                            setManualCodeInput(event.target.value);
+                            if (manualCodeError) setManualCodeError(null);
+                          }}
+                          maxLength={2}
+                          placeholder="e.g. 55, d6"
+                          className="min-h-10 min-w-0 flex-1 rounded-[10px] border border-white/[0.14] bg-[#0a0b0e] px-3 text-[13px] text-[#f3f4f6] uppercase placeholder:normal-case placeholder:text-[#8f94a0] focus:border-white/30 focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="lens-btn-titanium lens-tactile min-h-10 shrink-0 rounded-[10px] px-3.5 text-xs font-semibold"
+                        >
+                          Look up
+                        </button>
+                      </div>
+                      {manualCodeError && (
+                        <p role="alert" className="text-xs text-red-200">
+                          {manualCodeError}
+                        </p>
+                      )}
+                    </form>
+                  )}
                 </div>
               )}
 
@@ -582,19 +707,46 @@ export function ScanStage() {
               lastScan.ledStatus === "none_detected" &&
               activeBranch !== "general_no_led" && (
                 <div className="space-y-3">
-                  <div className="lens-card space-y-1 rounded-2xl p-3.5">
-                    <p className="text-sm font-semibold text-[#f3f4f6]">
-                      No motherboard debug light detected
-                    </p>
-                    {detectedPostCode && (
-                      <p className="text-xs text-[#aeb2bc]">
-                        Recorded 2-digit POST code:{" "}
-                        <span className="font-semibold text-[#f3f4f6] tabular-nums">
-                          {detectedPostCode}
-                        </span>
+                  {!detectedPostCode && (
+                    <div className="lens-card space-y-2.5 rounded-2xl p-3.5">
+                      <p className="text-sm font-semibold text-[#f3f4f6]">
+                        No motherboard debug light detected
                       </p>
-                    )}
-                  </div>
+                      <form onSubmit={handleManualPostCodeSubmit} className="space-y-2" noValidate>
+                        <label
+                          htmlFor="manual-post-code-none"
+                          className="block text-xs font-medium text-[#8f94a0]"
+                        >
+                          Have a 2-digit code on your board?
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            id="manual-post-code-none"
+                            type="text"
+                            value={manualCodeInput}
+                            onChange={(event) => {
+                              setManualCodeInput(event.target.value);
+                              if (manualCodeError) setManualCodeError(null);
+                            }}
+                            maxLength={2}
+                            placeholder="e.g. 55, d6"
+                            className="min-h-10 min-w-0 flex-1 rounded-[10px] border border-white/[0.14] bg-[#0a0b0e] px-3 text-[13px] text-[#f3f4f6] uppercase placeholder:normal-case placeholder:text-[#8f94a0] focus:border-white/30 focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            className="lens-btn-titanium lens-tactile min-h-10 shrink-0 rounded-[10px] px-3.5 text-xs font-semibold"
+                          >
+                            Look up
+                          </button>
+                        </div>
+                        {manualCodeError && (
+                          <p role="alert" className="text-xs text-red-200">
+                            {manualCodeError}
+                          </p>
+                        )}
+                      </form>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => openCamera("led_closeup")}

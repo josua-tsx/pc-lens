@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Send, X } from "lucide-react";
 import { runAskQuestion } from "@/lib/ask-client";
+import { getAskSuggestions } from "@/lib/ask-suggestions";
 import { MAX_ASK_QUESTION_LENGTH, MAX_ASK_TURNS } from "@/lib/contracts/ask";
 import type { DetectedPin } from "@/lib/contracts/scan";
 import { useTriageStore } from "@/store/triage-store";
@@ -61,13 +62,12 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
     setAskOpen(false);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitQuestion(rawText: string) {
     if (isAsking || limitReached || photoUnavailable || !activePhotoDataUrl) {
       return;
     }
 
-    const trimmed = question.trim();
+    const trimmed = rawText.trim();
     if (trimmed.length === 0) {
       setAskError("Please enter a question about this photo.");
       return;
@@ -110,6 +110,13 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
       setAskError(result.error);
     }
   }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await submitQuestion(question);
+  }
+
+  const suggestions = getAskSuggestions(pinContext, activeStepTitle);
 
   const contextParts = [
     pinContext ? pinContext.label : null,
@@ -214,6 +221,23 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
         <p className="rounded-xl border border-white/[0.08] bg-[#0a0b0e] px-3 py-2 text-xs text-[#aeb2bc]">
           5-question limit reached for this scan. Retake or start a new scan to ask more.
         </p>
+      )}
+
+      {/* 1-tap contextual suggestions before first question */}
+      {askHistory.length === 0 && !isAsking && !limitReached && !photoUnavailable && (
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              data-testid="ask-suggestion"
+              onClick={() => void submitQuestion(suggestion)}
+              className="lens-tactile rounded-[10px] border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-left text-xs text-[#aeb2bc] hover:border-white/20 hover:bg-white/[0.09] hover:text-[#f3f4f6]"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* 1-line Input */}
