@@ -200,7 +200,10 @@ export function ScanStage() {
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#030304] lg:grid lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_440px]"
     >
       {/* Photo Stage Pane (top on mobile, full-height left pane on desktop) */}
-      <div className="relative flex min-h-0 flex-1 flex-col bg-[#030304] lg:h-dvh">
+      <div
+        data-photo-surface="true"
+        className="relative flex min-h-0 flex-1 flex-col bg-[#030304] lg:h-dvh"
+      >
         {/* Floating top bar scoped to photo pane */}
         <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-[#030304]/85 via-[#030304]/38 to-transparent px-4 pt-3 pb-7">
           <button

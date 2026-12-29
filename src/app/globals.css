@@ -259,13 +259,26 @@ html[data-theme="light"] .lens-orbit-stage {
   );
 }
 
-/* Ensure real PC photo card text & pin badges stay bright over dark photo */
+/* Ensure real PC photo / live camera bay overlays stay bright in light theme */
 html[data-theme="light"] [data-photo-surface="true"] .text-\[\#f3f4f6\],
+html[data-theme="light"] [data-photo-surface="true"] .text-\[\#f3f4f6\]\/90,
 html[data-theme="light"] [data-photo-surface="true"] .text-\[\#d1d5db\] {
   color: #f3f4f6;
 }
-html[data-theme="light"] [data-photo-surface="true"] .bg-\[\#08090c\]\/90 {
-  background-color: rgba(8, 9, 12, 0.9);
+html[data-theme="light"] [data-photo-surface="true"] .text-\[\#aeb2bc\] {
+  color: #cbd5e1;
+}
+html[data-theme="light"] [data-photo-surface="true"] .text-\[\#8f94a0\] {
+  color: #94a3b8;
+}
+html[data-theme="light"] [data-photo-surface="true"] .lens-hud-btn {
+  background: rgba(8, 9, 12, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f3f4f6;
+}
+html[data-theme="light"] [data-photo-surface="true"] .bg-\[\#08090c\]\/90,
+html[data-theme="light"] [data-photo-surface="true"] .bg-\[\#0a0b0e\] {
+  background-color: rgba(8, 9, 12, 0.88);
 }
 html[data-theme="light"] [data-photo-surface="true"] .border-white\/10 {
   border-color: rgba(255, 255, 255, 0.14);

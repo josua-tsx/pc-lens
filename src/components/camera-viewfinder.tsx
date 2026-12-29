@@ -388,6 +388,7 @@ export function CameraViewfinder() {
 
   return (
     <section
+      data-photo-surface="true"
       className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#030304]"
       aria-label={MODE_HEADINGS[scanMode]}
     >
