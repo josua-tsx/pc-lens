@@ -19,7 +19,7 @@ export function PcLensApp() {
   }, [hydrateFromStorage]);
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-clip bg-zinc-950/95 sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[2rem] sm:shadow-[0_28px_90px_rgba(0,0,0,0.8)] sm:ring-1 sm:ring-white/[0.08]">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-clip bg-[#0e0e10] sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[2rem] sm:shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:ring-1 sm:ring-white/[0.08]">
       <div key={phase} className="lens-screen-enter flex flex-1 flex-col">
         {phase === "symptom_picker" && <SymptomPicker />}
         {phase === "no_power_inline" && <NoPowerInline />}

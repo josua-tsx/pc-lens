@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ClipboardList, Copy, RotateCcw } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { formatHandoffSummary } from "@/lib/handoff";
 import { useTriageStore } from "@/store/triage-store";
 
@@ -72,16 +72,18 @@ export function HandoffCard() {
   }
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-6 px-5 py-8">
-      <div className="space-y-4">
-        <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/10 text-amber-400">
-          <ClipboardList className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Hand-off summary</h1>
+    <section className="flex flex-1 flex-col justify-between gap-8 px-6 py-10">
+      <div className="space-y-5">
+        <div className="space-y-2">
+          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">
+            Next step
+          </p>
+          <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-zinc-50">
+            Hand-off summary
+          </h1>
           <p className="text-sm leading-relaxed text-zinc-400">
-            Copy this quick recap for <span className="text-zinc-200">r/buildapc</span> or a local
-            repair shop so you don&apos;t have to repeat every step.
+            Copy this quick recap for <span className="text-zinc-200">r/buildapc</span> or a repair
+            shop so you don&apos;t have to repeat every step.
           </p>
         </div>
 
@@ -97,16 +99,16 @@ export function HandoffCard() {
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
+          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
         >
           {copied ? (
             <>
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check strokeWidth={2} className="h-4 w-4" aria-hidden="true" />
               <span>Copied!</span>
             </>
           ) : (
             <>
-              <Copy className="h-4 w-4" aria-hidden="true" />
+              <Copy strokeWidth={1.75} className="h-4 w-4" aria-hidden="true" />
               <span>Copy summary</span>
             </>
           )}
@@ -115,10 +117,9 @@ export function HandoffCard() {
         <button
           type="button"
           onClick={resetSession}
-          className="lens-tactile flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 hover:border-white/30 hover:bg-zinc-800"
+          className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-200 hover:bg-white/[0.11]"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Start over</span>
+          Start over
         </button>
       </div>
     </section>

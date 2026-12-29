@@ -1,17 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertCircle,
-  ArrowRight,
-  Camera,
-  CheckCircle2,
-  ChevronDown,
-  HelpCircle,
-  Loader2,
-  RefreshCw,
-  RotateCcw,
-} from "lucide-react";
+import { Camera, ChevronDown, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { AskDrawer } from "@/components/ask-drawer";
 import { PlaybookPanel } from "@/components/playbook-panel";
 import type { DetectedPin, LedLabel } from "@/lib/contracts/scan";
@@ -24,18 +14,12 @@ const MANUAL_LED_OPTIONS: readonly LedLabel[] = ["CPU", "DRAM", "VGA", "BOOT"];
 
 function pinColorClass(kind: DetectedPin["kind"], isSelected: boolean): string {
   const ring = isSelected
-    ? "scale-110 ring-4 ring-white/40 border-white"
-    : "border-white/70 hover:scale-105";
-  switch (kind) {
-    case "display_cable":
-      return `bg-sky-400 text-zinc-950 shadow-[0_0_20px_rgba(56,189,248,0.85)] ${ring}`;
-    case "debug_led":
-      return `bg-amber-400 text-zinc-950 shadow-[0_0_20px_rgba(251,191,36,0.9)] ${ring}`;
-    case "post_code":
-      return `bg-violet-400 text-zinc-950 shadow-[0_0_20px_rgba(167,139,250,0.85)] ${ring}`;
-    default:
-      return `bg-emerald-400 text-zinc-950 shadow-[0_0_18px_rgba(52,211,153,0.75)] ${ring}`;
+    ? "scale-110 ring-4 ring-white/30 border-white"
+    : "border-white/75 hover:scale-105";
+  if (kind === "debug_led") {
+    return `bg-amber-300 text-zinc-950 shadow-[0_4px_20px_rgba(251,191,36,0.45)] ${ring}`;
   }
+  return `bg-white text-zinc-950 shadow-[0_4px_18px_rgba(0,0,0,0.65)] ${ring}`;
 }
 
 export function ScanStage() {
@@ -169,13 +153,13 @@ export function ScanStage() {
         <button
           type="button"
           onClick={() => openCamera(effectiveMode)}
-          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75"
+          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75"
         >
-          <Camera className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
           <span>Retake</span>
         </button>
 
-        <span className="rounded-full bg-black/50 px-3 py-1 text-[11px] font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl">
+        <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl">
           {isBackPanel
             ? "Back of PC"
             : effectiveMode === "led_closeup"
@@ -187,9 +171,9 @@ export function ScanStage() {
           type="button"
           onClick={resetSession}
           aria-label="Start over"
-          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75 hover:text-zinc-50"
+          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75 hover:text-zinc-50"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RotateCcw strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">Start over</span>
         </button>
       </header>
@@ -216,14 +200,13 @@ export function ScanStage() {
           <div
             role="status"
             data-testid="photo-missing-banner"
-            className="mx-5 flex flex-col items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-950/25 p-5 text-center"
+            className="mx-5 flex flex-col items-center gap-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-5 text-center"
           >
-            <AlertCircle className="h-6 w-6 text-amber-400" aria-hidden="true" />
             <div className="space-y-1">
-              <p className="text-sm font-medium text-amber-100">
+              <p className="text-sm font-medium text-zinc-100">
                 Your saved photo was cleared by the browser
               </p>
-              <p className="text-xs leading-relaxed text-zinc-300">
+              <p className="text-xs leading-relaxed text-zinc-400">
                 Your active step and checklist are still safe below. Retake a photo if you want to
                 re-scan or use Ask later.
               </p>
@@ -231,9 +214,8 @@ export function ScanStage() {
             <button
               type="button"
               onClick={() => openCamera(effectiveMode)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-300"
+              className="lens-tactile inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-medium text-zinc-950 hover:bg-zinc-200"
             >
-              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Retake photo</span>
             </button>
           </div>
@@ -274,7 +256,7 @@ export function ScanStage() {
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
             <div className="lens-scan-beam" aria-hidden="true" />
             <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-md">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" aria-hidden="true" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-200" aria-hidden="true" />
               <span>Re-scanning photo...</span>
             </div>
           </div>
@@ -282,7 +264,7 @@ export function ScanStage() {
       </div>
 
       {/* Collapsible Maps-style Bottom Sheet */}
-      <div className="lens-sheet-enter relative z-20 -mt-5 rounded-t-[1.75rem] border-t border-white/10 bg-zinc-950/92 px-5 pt-2.5 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
+      <div className="lens-sheet-enter relative z-20 -mt-5 rounded-t-[1.75rem] border-t border-white/[0.09] bg-[#111113]/95 px-5 pt-2.5 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
         <div className="mb-3 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -290,9 +272,10 @@ export function ScanStage() {
             aria-expanded={sheetExpanded}
             className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 transition hover:text-zinc-300"
           >
-            <span className="h-1 w-10 rounded-full bg-zinc-600/80" aria-hidden="true" />
+            <span className="h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
             <span className="sr-only">Toggle details sheet</span>
             <ChevronDown
+              strokeWidth={1.75}
               className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
                 sheetExpanded ? "" : "rotate-180"
               }`}
@@ -313,13 +296,12 @@ export function ScanStage() {
               setSheetExpanded(true);
               setAskOpen(!isAskOpen);
             }}
-            className={`lens-tactile inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium ${
+            className={`lens-tactile inline-flex min-h-8 shrink-0 items-center rounded-full border px-3 text-xs font-medium ${
               isAskOpen
-                ? "border-sky-400 bg-sky-400/20 text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
-                : "border-white/15 bg-zinc-900/90 text-zinc-200 hover:border-sky-400/60 hover:text-sky-100"
-            } disabled:cursor-not-allowed disabled:opacity-45`}
+                ? "border-white bg-white text-zinc-950"
+                : "border-white/15 bg-white/[0.06] text-zinc-200 hover:border-white/30 hover:bg-white/[0.11]"
+            } disabled:cursor-not-allowed disabled:opacity-40`}
           >
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>? Ask</span>
           </button>
         </div>
@@ -329,16 +311,16 @@ export function ScanStage() {
         {scanError && (
           <div
             role="alert"
-            className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-xs text-rose-100"
+            className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-red-400/20 bg-red-950/25 p-3 text-xs text-red-100"
           >
             <span>{scanError}</span>
             <button
               type="button"
               disabled={isScanning}
               onClick={() => void handleRetryScan()}
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg bg-rose-500 px-2.5 font-semibold text-zinc-950 hover:bg-rose-400"
+              className="lens-tactile inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 font-medium text-zinc-950 hover:bg-zinc-200"
             >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <RefreshCw strokeWidth={1.75} className="h-3 w-3" aria-hidden="true" />
               <span>Try again</span>
             </button>
           </div>
@@ -349,25 +331,21 @@ export function ScanStage() {
             {/* Non-ok sceneStatus: calm retake guidance with zero pins */}
             {lastScan && lastScan.sceneStatus !== "ok" && (
               <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <AlertCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-amber-400"
-                    aria-hidden="true"
-                  />
-                  <div className="space-y-1">
-                    <h2 className="text-base font-semibold text-zinc-50">
-                      Let&apos;s retake that photo
-                    </h2>
-                    <p className="text-sm leading-relaxed text-zinc-300">{lastScan.framingHint}</p>
-                  </div>
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
+                    Retake needed
+                  </p>
+                  <h2 className="text-base font-semibold text-zinc-50">
+                    Let&apos;s retake that photo
+                  </h2>
+                  <p className="text-sm leading-relaxed text-zinc-400">{lastScan.framingHint}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openCamera(lastScan.mode)}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                  className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                 >
-                  <Camera className="h-4 w-4" aria-hidden="true" />
-                  <span>Retake photo</span>
+                  Retake photo
                 </button>
               </div>
             )}
@@ -376,33 +354,35 @@ export function ScanStage() {
             {lastScan?.sceneStatus === "ok" && selectedPin && (
               <div key={selectedPin.id} className="lens-step-enter space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-zinc-50">{selectedPin.label}</h2>
-                  <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-zinc-200">
+                  <h2 className="text-base font-semibold tracking-tight text-zinc-50">
+                    {selectedPin.label}
+                  </h2>
+                  <span className="font-mono text-[11px] text-zinc-500">
                     Pin #{selectedPin.priority}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-zinc-300">{selectedPin.summary}</p>
+                <p className="text-sm leading-relaxed text-zinc-400">{selectedPin.summary}</p>
               </div>
             )}
 
             {/* Back-panel: discrete GPU + cable in motherboard */}
             {isBackPanelCableSuspect && monitorCableConfirmed === null && (
-              <div className="space-y-3 rounded-2xl border border-sky-500/30 bg-sky-950/30 p-3.5">
-                <p className="text-sm font-medium text-sky-100">
+              <div className="space-y-3 rounded-2xl border border-white/[0.1] bg-white/[0.04] p-3.5">
+                <p className="text-sm font-medium text-zinc-100">
                   Is the highlighted cable going to your monitor?
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => confirmMonitorCable(true)}
-                    className="min-h-11 rounded-xl bg-sky-400 px-3 text-sm font-semibold text-zinc-950 transition hover:bg-sky-300"
+                    className="lens-tactile min-h-11 rounded-xl bg-white px-3 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                   >
                     Yes
                   </button>
                   <button
                     type="button"
                     onClick={() => confirmMonitorCable(false)}
-                    className="min-h-11 rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
+                    className="lens-tactile min-h-11 rounded-xl border border-white/[0.12] bg-white/[0.06] px-3 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
                   >
                     No
                   </button>
@@ -411,30 +391,29 @@ export function ScanStage() {
             )}
 
             {isBackPanelCableSuspect && monitorCableConfirmed === true && (
-              <div className="space-y-3">
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-sm leading-relaxed text-emerald-100">
+              <div className="space-y-2.5">
+                <div className="rounded-2xl border border-white/[0.1] bg-white/[0.04] p-3.5 text-sm leading-relaxed text-zinc-200">
                   Unplug this monitor cable from the upper motherboard area and plug it into the
                   horizontal ports on your dedicated graphics card lower down.
                 </div>
                 <button
                   type="button"
                   onClick={markResolved}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                  className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                 >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Fixed it!</span>
+                  Fixed it!
                 </button>
                 <button
                   type="button"
                   onClick={advanceBackPanelCableToInsideCase}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
+                  className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
                 >
-                  <span>Still no display → Scan inside case</span>
+                  Still no display → Scan inside case
                 </button>
                 <button
                   type="button"
                   onClick={escalateToHandoff}
-                  className="w-full py-1.5 text-xs font-medium text-zinc-400 underline-offset-4 hover:text-zinc-200 hover:underline"
+                  className="w-full py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-200"
                 >
                   Still stuck
                 </button>
@@ -449,18 +428,16 @@ export function ScanStage() {
                   <button
                     type="button"
                     onClick={() => openCamera("back_panel")}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
+                    className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
                   >
-                    <Camera className="h-4 w-4" aria-hidden="true" />
-                    <span>Retake back-of-PC photo</span>
+                    Retake back-of-PC photo
                   </button>
                   <button
                     type="button"
                     onClick={() => openCamera("inside_case")}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                    className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                   >
-                    <span>Scan inside case</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    Scan inside case
                   </button>
                 </div>
               )}
@@ -472,14 +449,13 @@ export function ScanStage() {
                   <button
                     type="button"
                     onClick={() => openCamera("back_panel")}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
+                    className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
                   >
-                    <Camera className="h-4 w-4" aria-hidden="true" />
-                    <span>Retake back-of-PC photo</span>
+                    Retake back-of-PC photo
                   </button>
                 )}
                 {lastScan.hasDiscreteGpu === false && (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs leading-relaxed text-zinc-400">
                     No separate graphics card detected (looks like integrated graphics). Let&apos;s
                     check inside the case next.
                   </p>
@@ -487,10 +463,9 @@ export function ScanStage() {
                 <button
                   type="button"
                   onClick={() => openCamera("inside_case")}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                  className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                 >
-                  <span>Scan inside case</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Scan inside case
                 </button>
               </div>
             )}
@@ -500,8 +475,9 @@ export function ScanStage() {
               lastScan?.sceneStatus === "ok" &&
               lastScan.ledStatus === "legible" &&
               lastScan.ledLabel && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-3 py-2 text-xs font-medium text-amber-100">
-                  Detected <span className="font-bold">{lastScan.ledLabel}</span> debug light
+                <div className="rounded-xl border border-amber-400/25 bg-amber-950/20 px-3 py-2 text-xs font-medium text-amber-200/90">
+                  Detected <span className="font-semibold text-amber-100">{lastScan.ledLabel}</span>{" "}
+                  debug light
                 </div>
               )}
 
@@ -513,13 +489,12 @@ export function ScanStage() {
                   <button
                     type="button"
                     onClick={() => openCamera("led_closeup")}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                    className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                   >
-                    <Camera className="h-4 w-4" aria-hidden="true" />
-                    <span>Move closer &amp; scan light</span>
+                    Move closer &amp; scan light
                   </button>
                   <div className="space-y-2">
-                    <p className="text-xs font-medium text-zinc-400">
+                    <p className="text-xs font-medium text-zinc-500">
                       Or pick the printed label next to the glowing light:
                     </p>
                     <div className="grid grid-cols-4 gap-2">
@@ -528,10 +503,10 @@ export function ScanStage() {
                           key={label}
                           type="button"
                           onClick={() => selectManualLedLabel(label)}
-                          className={`min-h-10 rounded-xl border text-xs font-semibold transition ${
+                          className={`lens-tactile min-h-10 rounded-xl border text-xs font-medium ${
                             activeBranch === label
-                              ? "border-amber-400 bg-amber-400/20 text-amber-100"
-                              : "border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500"
+                              ? "border-white bg-white text-zinc-950"
+                              : "border-white/[0.1] bg-white/[0.04] text-zinc-200 hover:border-white/25 hover:bg-white/[0.09]"
                           }`}
                         >
                           {label}
@@ -541,10 +516,10 @@ export function ScanStage() {
                     <button
                       type="button"
                       onClick={() => selectManualLedLabel("general_no_led")}
-                      className={`min-h-10 w-full rounded-xl border px-3 text-xs font-medium transition ${
+                      className={`lens-tactile min-h-10 w-full rounded-xl border px-3 text-xs font-medium ${
                         activeBranch === "general_no_led"
-                          ? "border-emerald-400 bg-emerald-400/15 text-emerald-100"
-                          : "border-zinc-800 bg-zinc-900/70 text-zinc-300 hover:border-zinc-600"
+                          ? "border-white bg-white text-zinc-950"
+                          : "border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:border-white/20 hover:bg-white/[0.07]"
                       }`}
                     >
                       Can&apos;t read / different code
@@ -559,32 +534,32 @@ export function ScanStage() {
               lastScan.ledStatus === "none_detected" &&
               activeBranch !== "general_no_led" && (
                 <div className="space-y-3">
-                  <div className="space-y-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3.5">
+                  <div className="space-y-1 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3.5">
                     <p className="text-sm font-medium text-zinc-100">
                       No motherboard debug light detected
                     </p>
                     {detectedPostCode && (
-                      <p className="text-xs text-violet-300">
+                      <p className="text-xs text-zinc-400">
                         Recorded 2-digit POST code:{" "}
-                        <span className="font-mono font-bold">{detectedPostCode}</span>
+                        <span className="font-mono font-semibold text-zinc-100">
+                          {detectedPostCode}
+                        </span>
                       </p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => openCamera("led_closeup")}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
+                    className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
                   >
-                    <Camera className="h-4 w-4" aria-hidden="true" />
-                    <span>Scan closer near motherboard edge</span>
+                    Scan closer near motherboard edge
                   </button>
                   <button
                     type="button"
                     onClick={continueWithSafeChecks}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400"
+                    className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
                   >
-                    <span>Continue with top safe checks</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    Continue with top safe checks
                   </button>
                 </div>
               )}

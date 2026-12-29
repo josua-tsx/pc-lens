@@ -1,16 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import {
-  Camera,
-  Flashlight,
-  FlashlightOff,
-  Loader2,
-  RotateCcw,
-  Sparkles,
-  Upload,
-  X,
-} from "lucide-react";
+import { Camera, Flashlight, FlashlightOff, Loader2, RotateCcw, Upload, X } from "lucide-react";
 import { PhotoUploadFallback } from "@/components/photo-upload-fallback";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
 import type { ScanMode } from "@/lib/contracts/scan";
@@ -403,10 +394,10 @@ export function CameraViewfinder() {
         className="pointer-events-none absolute inset-x-7 inset-y-28 sm:inset-x-8 sm:inset-y-32"
         aria-hidden="true"
       >
-        <span className="absolute left-0 top-0 h-8 w-8 rounded-tl-xl border-l-[3px] border-t-[3px] border-emerald-400/90 shadow-[0_0_14px_rgba(52,211,153,0.4)]" />
-        <span className="absolute right-0 top-0 h-8 w-8 rounded-tr-xl border-r-[3px] border-t-[3px] border-emerald-400/90 shadow-[0_0_14px_rgba(52,211,153,0.4)]" />
-        <span className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-xl border-b-[3px] border-l-[3px] border-emerald-400/90 shadow-[0_0_14px_rgba(52,211,153,0.4)]" />
-        <span className="absolute bottom-0 right-0 h-8 w-8 rounded-br-xl border-b-[3px] border-r-[3px] border-emerald-400/90 shadow-[0_0_14px_rgba(52,211,153,0.4)]" />
+        <span className="absolute top-0 left-0 h-8 w-8 rounded-tl-xl border-t-2 border-l-2 border-white/75" />
+        <span className="absolute top-0 right-0 h-8 w-8 rounded-tr-xl border-t-2 border-r-2 border-white/75" />
+        <span className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-xl border-b-2 border-l-2 border-white/75" />
+        <span className="absolute right-0 bottom-0 h-8 w-8 rounded-br-xl border-r-2 border-b-2 border-white/75" />
       </div>
 
       {/* Lens scan beam during capture / analysis */}
@@ -418,8 +409,8 @@ export function CameraViewfinder() {
 
       {/* Top overlay bar */}
       <header className="relative z-10 flex items-center justify-between gap-2 px-4 pt-4">
-        <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl">
-          <Camera className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+        <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl">
+          <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
           <span>{MODE_HEADINGS[scanMode]}</span>
         </div>
 
@@ -432,8 +423,8 @@ export function CameraViewfinder() {
               aria-label={torchOn ? "Turn off flash" : "Turn on flash"}
               className={`lens-tactile inline-flex h-10 w-10 items-center justify-center rounded-full ring-1 backdrop-blur-xl ${
                 torchOn
-                  ? "bg-amber-400 text-zinc-950 ring-amber-200/80 shadow-[0_0_20px_rgba(251,191,36,0.5)]"
-                  : "bg-black/50 text-zinc-100 ring-white/20 hover:bg-black/75"
+                  ? "bg-white text-zinc-950 ring-white"
+                  : "bg-black/55 text-zinc-100 ring-white/20 hover:bg-black/75"
               }`}
             >
               {torchOn ? (
@@ -460,7 +451,7 @@ export function CameraViewfinder() {
       {(cameraStatus === "initializing" || cameraStatus === "capturing" || isScanning) && (
         <div className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-4 py-2 text-xs font-medium text-zinc-100 backdrop-blur-md">
-            <Loader2 className="h-4 w-4 animate-spin text-emerald-400" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 animate-spin text-zinc-200" aria-hidden="true" />
             <span>
               {cameraStatus === "initializing"
                 ? "Opening rear camera..."
@@ -540,9 +531,9 @@ export function CameraViewfinder() {
               disabled={cameraStatus !== "active" || isScanning}
               onClick={() => void handleShutterCapture()}
               aria-label="Scan"
-              className="lens-tactile group relative flex h-[74px] w-[74px] items-center justify-center rounded-full border-[3px] border-white bg-white/15 p-1 shadow-[0_0_28px_rgba(255,255,255,0.2)] active:scale-90 disabled:opacity-50"
+              className="lens-tactile group relative flex h-[74px] w-[74px] items-center justify-center rounded-full border-[3px] border-white bg-white/10 p-1 active:scale-90 disabled:opacity-50"
             >
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[11px] font-semibold tracking-wide text-zinc-950 transition duration-200 group-hover:scale-95 group-hover:bg-emerald-400">
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[11px] font-semibold tracking-wide text-zinc-950 transition duration-200 group-hover:scale-95 group-hover:bg-zinc-200">
                 Scan
               </span>
             </button>
@@ -553,9 +544,8 @@ export function CameraViewfinder() {
               type="button"
               disabled={isScanning}
               onClick={() => setShowSampleSheet((open) => !open)}
-              className="lens-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-xs font-medium text-zinc-100 ring-1 ring-white/20 backdrop-blur-xl hover:bg-black/80 disabled:opacity-50"
+              className="lens-tactile inline-flex min-h-11 items-center rounded-full bg-black/55 px-3.5 text-xs font-medium text-zinc-100 ring-1 ring-white/20 backdrop-blur-xl hover:bg-black/80 disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               <span>Try sample PC</span>
             </button>
           </div>
