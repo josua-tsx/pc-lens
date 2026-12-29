@@ -305,8 +305,8 @@ export function SymptomPicker() {
           </form>
         </div>
 
-        {/* Right column: single cohesive "How it works" interactive reel card */}
-        <div className="flex flex-col gap-4 lg:rounded-[20px] lg:border lg:border-white/[0.1] lg:bg-[#0b0c10] lg:p-5">
+        {/* Right column: floating 3-card sculpted orbit + SamplePcPicker */}
+        <div className="flex flex-col gap-5">
           {/* Mobile keeps the quiet 3-step text caption */}
           <ol
             aria-label="How PC Lens works"
@@ -323,13 +323,13 @@ export function SymptomPicker() {
             <li>3. Follow 1 safe fix</li>
           </ol>
 
-          {/* Desktop plays the 3-scene looping product walkthrough */}
+          {/* Desktop plays the floating 3-card Diagonal Cascade + 3D Fan */}
           <div className="hidden lg:block">
             <HowItWorksReel />
           </div>
 
-          <div className="space-y-2">
-            <p className="text-center text-xs text-[#8f94a0] lg:text-left">
+          <div className="space-y-2 lg:mx-auto lg:w-full lg:max-w-[420px]">
+            <p className="text-center text-xs text-[#8f94a0]">
               No PC nearby? Run a real scan on a sample photo:
             </p>
             <SamplePcPicker subtle />
