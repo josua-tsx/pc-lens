@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ChevronRight, Loader2 } from "lucide-react";
+import { HowItWorksReel } from "@/components/how-it-works-reel";
 import { PcLensLogo } from "@/components/pc-lens-logo";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
 import { parseApiErrorMessage } from "@/lib/api-errors";
@@ -314,64 +314,27 @@ export function SymptomPicker() {
           </form>
         </div>
 
-        {/* Right column: single cohesive "How it works" example card */}
+        {/* Right column: single cohesive "How it works" interactive reel card */}
         <div className="flex flex-col gap-4 lg:rounded-[20px] lg:border lg:border-white/[0.1] lg:bg-[#0b0c10] lg:p-5">
-          <div className="space-y-1.5">
-            <div className="hidden items-center justify-between lg:flex">
-              <span className="text-xs font-medium text-[#f3f4f6]">How it works</span>
-              <span className="text-xs text-[#8f94a0]">Example scan</span>
-            </div>
-            <ol
-              aria-label="How PC Lens works"
-              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:justify-start"
-            >
-              <li>1. Pick issue</li>
-              <li aria-hidden="true" className="text-[#6e7380]">
-                ·
-              </li>
-              <li>2. Snap a photo</li>
-              <li aria-hidden="true" className="text-[#6e7380]">
-                ·
-              </li>
-              <li>3. Follow 1 safe fix</li>
-            </ol>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="relative hidden aspect-[16/9.5] overflow-hidden rounded-[14px] border border-white/[0.1] bg-[#030304] lg:block"
+          {/* Mobile keeps the quiet 3-step text caption */}
+          <ol
+            aria-label="How PC Lens works"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:hidden"
           >
-            <Image
-              src="/samples/sample-cable-mobo.jpg"
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 540px, 0px"
-              className="object-cover brightness-[0.86] contrast-[1.05]"
-              priority
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040406]/95 via-[#040406]/55 to-transparent" />
+            <li>1. Pick issue</li>
+            <li aria-hidden="true" className="text-[#6e7380]">
+              ·
+            </li>
+            <li>2. Snap a photo</li>
+            <li aria-hidden="true" className="text-[#6e7380]">
+              ·
+            </li>
+            <li>3. Follow 1 safe fix</li>
+          </ol>
 
-            <div className="absolute top-[28%] left-[35%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
-              <span className="lens-pin-chrome flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_0_0_5px_rgba(255,255,255,0.16),0_8px_24px_rgba(0,0,0,0.78)]">
-                1
-              </span>
-              <span className="rounded-lg border border-white/10 bg-[#08090c]/90 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
-                Motherboard ports (avoid)
-              </span>
-            </div>
-
-            <div className="absolute top-[57%] left-[43%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
-              <span className="lens-pin-chrome flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_8px_24px_rgba(0,0,0,0.7)]">
-                2
-              </span>
-              <span className="rounded-lg border border-white/10 bg-[#08090c]/90 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
-                Graphics card (plug here)
-              </span>
-            </div>
-
-            <p className="absolute inset-x-4 bottom-3 text-xs text-[#d1d5db]">
-              PC Lens spots parts on your own photo and drops tappable pins like these.
-            </p>
+          {/* Desktop plays the 3-scene looping product walkthrough */}
+          <div className="hidden lg:block">
+            <HowItWorksReel />
           </div>
 
           <div className="space-y-2">
