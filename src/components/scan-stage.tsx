@@ -55,12 +55,27 @@ export function ScanStage() {
   const [containerSize, setContainerSize] = useState<Dimensions>({ width: 0, height: 0 });
   const [naturalSize, setNaturalSize] = useState<Dimensions>({ width: 0, height: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const el = stageRef.current;
-    if (!el || typeof ResizeObserver === "undefined") {
+    if (!el) {
       return;
+    }
+
+    const syncRect = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setContainerSize({ width: rect.width, height: rect.height });
+      }
+    };
+
+    syncRect();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", syncRect);
+      return () => window.removeEventListener("resize", syncRect);
     }
 
     const observer = new ResizeObserver((entries) => {
@@ -74,7 +89,17 @@ export function ScanStage() {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [activePhotoDataUrl]);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      setNaturalSize({
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+      });
+    }
+  }, [activePhotoDataUrl]);
 
   useEffect(() => {
     return () => {
@@ -146,131 +171,142 @@ export function ScanStage() {
   return (
     <section
       data-photo-missing={photoMissingOnReload ? "true" : "false"}
-      className="relative flex min-h-dvh flex-1 flex-col bg-zinc-950"
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#0e0e10] lg:grid lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]"
     >
-      {/* Floating top bar over full-bleed photo stage */}
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-4 pt-3 pb-6">
-        <button
-          type="button"
-          onClick={() => openCamera(effectiveMode)}
-          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75"
-        >
-          <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
-          <span>Retake</span>
-        </button>
-
-        <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl">
-          {isBackPanel
-            ? "Back of PC"
-            : effectiveMode === "led_closeup"
-              ? "LED close-up"
-              : "Inside case"}
-        </span>
-
-        <button
-          type="button"
-          onClick={resetSession}
-          aria-label="Start over"
-          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75 hover:text-zinc-50"
-        >
-          <RotateCcw strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">Start over</span>
-        </button>
-      </header>
-
-      {/* Frozen Photo Stage */}
-      <div
-        ref={stageRef}
-        className="relative flex min-h-[260px] flex-1 items-center justify-center overflow-hidden bg-black pt-12"
-      >
-        {activePhotoDataUrl ? (
-          <img
-            src={activePhotoDataUrl}
-            alt="Captured PC photo"
-            onLoad={(event) => {
-              const img = event.currentTarget;
-              setNaturalSize({
-                width: img.naturalWidth,
-                height: img.naturalHeight,
-              });
-            }}
-            className="max-h-[58dvh] w-full object-contain select-none"
-          />
-        ) : photoMissingOnReload ? (
-          <div
-            role="status"
-            data-testid="photo-missing-banner"
-            className="mx-5 flex flex-col items-center gap-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-5 text-center"
+      {/* Photo Stage Pane (top on mobile, full-height left pane on desktop) */}
+      <div className="relative flex min-h-0 flex-1 flex-col bg-black lg:h-dvh">
+        {/* Floating top bar scoped to photo pane */}
+        <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-4 pt-3 pb-6">
+          <button
+            type="button"
+            onClick={() => openCamera(effectiveMode)}
+            className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75"
           >
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-zinc-100">
-                Your saved photo was cleared by the browser
-              </p>
-              <p className="text-xs leading-relaxed text-zinc-400">
-                Your active step and checklist are still safe below. Retake a photo if you want to
-                re-scan or use Ask later.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openCamera(effectiveMode)}
-              className="lens-tactile inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-medium text-zinc-950 hover:bg-zinc-200"
-            >
-              <span>Retake photo</span>
-            </button>
-          </div>
-        ) : null}
+            <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
+            <span>Retake</span>
+          </button>
 
-        {/* Glowing circular tappable pins (hidden when photo is missing) */}
-        {activePhotoDataUrl &&
-          pins.map((pin, index) => {
-            const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
-            const isSelected = selectedPin?.id === pin.id;
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => {
-                  selectPin(pin.id);
-                  setSheetExpanded(true);
-                }}
-                aria-label={`Pin: ${pin.label}`}
-                aria-pressed={isSelected}
-                style={
-                  {
-                    left: `${projected.leftPct}%`,
-                    top: `${projected.topPct}%`,
-                    "--pin-index": index,
-                  } as React.CSSProperties
+          <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl">
+            {isBackPanel
+              ? "Back of PC"
+              : effectiveMode === "led_closeup"
+                ? "LED close-up"
+                : "Inside case"}
+          </span>
+
+          <button
+            type="button"
+            onClick={resetSession}
+            aria-label="Start over"
+            className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75 hover:text-zinc-50"
+          >
+            <RotateCcw strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">Start over</span>
+          </button>
+        </header>
+
+        {/* Zero-padded exact-fit photo container so box_2d pins align pixel-perfectly */}
+        <div
+          ref={stageRef}
+          className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden bg-black"
+        >
+          {activePhotoDataUrl ? (
+            <img
+              ref={imgRef}
+              src={activePhotoDataUrl}
+              alt="Captured PC photo"
+              onLoad={(event) => {
+                const img = event.currentTarget;
+                setNaturalSize({
+                  width: img.naturalWidth,
+                  height: img.naturalHeight,
+                });
+                const stage = stageRef.current;
+                if (stage) {
+                  const rect = stage.getBoundingClientRect();
+                  if (rect.width > 0 && rect.height > 0) {
+                    setContainerSize({ width: rect.width, height: rect.height });
+                  }
                 }
-                className={`lens-pin-drop lens-tactile absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                  isSelected ? "lens-pin-radar z-10" : "z-0"
-                } ${pinColorClass(pin.kind, isSelected)}`}
+              }}
+              className="h-full w-full object-contain select-none"
+            />
+          ) : photoMissingOnReload ? (
+            <div
+              role="status"
+              data-testid="photo-missing-banner"
+              className="mx-5 flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-5 text-center"
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-zinc-100">
+                  Your saved photo was cleared by the browser
+                </p>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  Your active step and checklist are still safe below. Retake a photo if you want to
+                  re-scan or use Ask later.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCamera(effectiveMode)}
+                className="lens-tactile inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-medium text-zinc-950 hover:bg-zinc-200"
               >
-                <span>{pin.priority}</span>
+                <span>Retake photo</span>
               </button>
-            );
-          })}
-
-        {isScanning && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
-            <div className="lens-scan-beam" aria-hidden="true" />
-            <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-md">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-200" aria-hidden="true" />
-              <span>Re-scanning photo...</span>
             </div>
-          </div>
-        )}
+          ) : null}
+
+          {/* Glowing circular tappable pins (hidden when photo is missing) */}
+          {activePhotoDataUrl &&
+            pins.map((pin, index) => {
+              const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
+              const isSelected = selectedPin?.id === pin.id;
+              return (
+                <button
+                  key={pin.id}
+                  type="button"
+                  onClick={() => {
+                    selectPin(pin.id);
+                    setSheetExpanded(true);
+                  }}
+                  aria-label={`Pin: ${pin.label}`}
+                  aria-pressed={isSelected}
+                  style={
+                    {
+                      left: `${projected.leftPct}%`,
+                      top: `${projected.topPct}%`,
+                      "--pin-index": index,
+                    } as React.CSSProperties
+                  }
+                  className={`lens-pin-drop lens-tactile absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                    isSelected ? "lens-pin-radar z-10" : "z-0"
+                  } ${pinColorClass(pin.kind, isSelected)}`}
+                >
+                  <span>{pin.priority}</span>
+                </button>
+              );
+            })}
+
+          {isScanning && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
+              <div className="lens-scan-beam" aria-hidden="true" />
+              <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-md">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-200" aria-hidden="true" />
+                <span>Re-scanning photo...</span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Collapsible Maps-style Bottom Sheet */}
-      <div className="lens-sheet-enter relative z-20 -mt-5 rounded-t-[1.75rem] border-t border-white/[0.09] bg-[#111113]/95 px-5 pt-2.5 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      {/* Collapsible Maps-style Bottom Sheet (mobile) / Side Inspector (desktop lg+) */}
+      <aside className="lens-sheet-enter relative z-20 max-h-[52dvh] shrink-0 overflow-y-auto rounded-t-[1.75rem] border-t border-white/[0.09] bg-[#111113]/95 px-5 pt-2.5 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.75)] backdrop-blur-2xl lg:h-dvh lg:max-h-none lg:rounded-none lg:border-t-0 lg:border-l lg:border-white/[0.08] lg:bg-[#111113] lg:px-6 lg:py-6 lg:shadow-none">
+        <div className="mb-3 flex items-center justify-between gap-2 lg:mb-4">
           <button
             type="button"
             onClick={() => setSheetExpanded((prev) => !prev)}
             aria-expanded={sheetExpanded}
-            className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 transition hover:text-zinc-300"
+            className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 transition hover:text-zinc-300 lg:hidden"
           >
             <span className="h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
             <span className="sr-only">Toggle details sheet</span>
@@ -282,6 +318,10 @@ export function ScanStage() {
               aria-hidden="true"
             />
           </button>
+
+          <span className="hidden text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase lg:block">
+            Inspection
+          </span>
 
           <button
             type="button"
@@ -568,7 +608,7 @@ export function ScanStage() {
             {showPlaybook && <PlaybookPanel />}
           </div>
         )}
-      </div>
+      </aside>
     </section>
   );
 }

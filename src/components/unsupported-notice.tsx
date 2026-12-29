@@ -7,7 +7,7 @@ export function UnsupportedNotice() {
   const returnToSymptomPicker = useTriageStore((state) => state.returnToSymptomPicker);
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-8 px-6 py-10">
+    <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-8 px-5 py-8 sm:justify-center sm:py-16">
       <div className="space-y-5">
         <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">
           Out of scope

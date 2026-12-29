@@ -8,7 +8,7 @@ export function ResolvedView() {
   const resetSession = useTriageStore((state) => state.resetSession);
 
   return (
-    <section className="relative flex flex-1 flex-col justify-between gap-8 overflow-hidden px-6 py-10">
+    <section className="relative mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-8 overflow-hidden px-5 py-8 sm:justify-center sm:py-16">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_70%)]"
         aria-hidden="true"

@@ -9,7 +9,7 @@ export function NoPowerInline() {
   const resetSession = useTriageStore((state) => state.resetSession);
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-8 px-6 py-10">
+    <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-8 px-5 py-8 sm:justify-center sm:py-16">
       <div className="space-y-8">
         <button
           type="button"

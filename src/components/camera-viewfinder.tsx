@@ -391,7 +391,7 @@ export function CameraViewfinder() {
       {/* Corner framing brackets */}
       <div
         data-testid="framing-brackets"
-        className="pointer-events-none absolute inset-x-7 inset-y-28 sm:inset-x-8 sm:inset-y-32"
+        className="pointer-events-none absolute inset-x-7 inset-y-28 mx-auto max-w-xl sm:inset-x-10 sm:inset-y-28"
         aria-hidden="true"
       >
         <span className="absolute top-0 left-0 h-8 w-8 rounded-tl-xl border-t-2 border-l-2 border-white/75" />
@@ -408,7 +408,7 @@ export function CameraViewfinder() {
       )}
 
       {/* Top overlay bar */}
-      <header className="relative z-10 flex items-center justify-between gap-2 px-4 pt-4">
+      <header className="relative z-10 mx-auto flex w-full max-w-lg items-center justify-between gap-2 px-4 pt-4">
         <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl">
           <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
           <span>{MODE_HEADINGS[scanMode]}</span>
@@ -462,7 +462,7 @@ export function CameraViewfinder() {
       )}
 
       {/* Bottom angle hint & controls */}
-      <div className="relative z-10 flex flex-col gap-3 px-4 pb-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pb-6">
         {torchError && (
           <p
             role="status"

@@ -95,7 +95,7 @@ export function SymptomPicker() {
   }
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-10 px-6 py-10">
+    <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-10 px-5 py-8 sm:justify-center sm:gap-12 sm:py-16">
       <div className="space-y-8">
         <header className="space-y-3">
           <p className="text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">

@@ -102,7 +102,7 @@ export function PhotoUploadFallback({
         : "Stand back slightly so both the top motherboard ports and lower graphics card slots fit in the photo.";
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-6 px-5 py-6">
+    <section className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-6 px-5 py-6 sm:justify-center sm:py-12">
       <div className="space-y-5">
         <header className="flex items-start justify-between gap-3">
           <div className="space-y-2">
@@ -138,7 +138,7 @@ export function PhotoUploadFallback({
             <img
               src={activePhotoDataUrl}
               alt="Captured PC photo"
-              className="max-h-72 w-full object-contain"
+              className="max-h-[42dvh] w-full object-contain"
             />
             {isScanning && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
