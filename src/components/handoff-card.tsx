@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { PcLensLogo } from "@/components/pc-lens-logo";
 import { formatHandoffSummary } from "@/lib/handoff";
 import { useTriageStore } from "@/store/triage-store";
 
@@ -72,34 +73,46 @@ export function HandoffCard() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-8 px-5 py-8 sm:justify-center sm:py-16">
+    <section className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-8 px-5 py-6 sm:justify-center sm:py-16">
       <div className="space-y-5">
+        <header className="flex items-center gap-2.5">
+          <PcLensLogo size={26} />
+          <span className="text-[14.5px] font-semibold tracking-[-0.02em] text-[#f3f4f6]">
+            PC Lens
+          </span>
+        </header>
+
         <div className="space-y-2">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">
-            Next step
-          </p>
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-zinc-50">
+          <p className="text-[12.5px] font-medium text-[#8f94a0]">Next step</p>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#f3f4f6]">
             Hand-off summary
           </h1>
-          <p className="text-sm leading-relaxed text-zinc-400">
-            Copy this quick recap for <span className="text-zinc-200">r/buildapc</span> or a repair
-            shop so you don&apos;t have to repeat every step.
+          <p className="text-sm leading-relaxed text-[#aeb2bc]">
+            Copy this quick recap for{" "}
+            <span className="font-semibold text-[#f3f4f6]">r/buildapc</span> or a repair shop so you
+            don&apos;t have to repeat every step.
           </p>
         </div>
 
-        <pre
-          data-testid="handoff-summary"
-          className="lens-surface overflow-x-auto rounded-2xl border border-white/[0.08] p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-200"
-        >
-          {summaryText}
-        </pre>
+        <div className="overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0a0b0e] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.95)]">
+          <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#121318] px-3.5 py-2.5 text-xs">
+            <span className="font-semibold text-[#f3f4f6]">Diagnostic recap</span>
+            <span className="text-[#8f94a0]">Plain text</span>
+          </div>
+          <pre
+            data-testid="handoff-summary"
+            className="overflow-x-auto p-4 font-mono text-[11.5px] leading-[1.65] whitespace-pre-wrap text-[#f3f4f6]"
+          >
+            {summaryText}
+          </pre>
+        </div>
       </div>
 
       <div className="space-y-2.5">
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
+          className="lens-btn-chrome lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-[13px] px-4 text-sm font-semibold"
         >
           {copied ? (
             <>
@@ -117,7 +130,7 @@ export function HandoffCard() {
         <button
           type="button"
           onClick={resetSession}
-          className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-200 hover:bg-white/[0.11]"
+          className="lens-btn-titanium lens-tactile flex min-h-11 w-full items-center justify-center rounded-[13px] px-4 text-sm font-medium"
         >
           Start over
         </button>

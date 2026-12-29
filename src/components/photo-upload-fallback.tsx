@@ -106,17 +106,15 @@ export function PhotoUploadFallback({
       <div className="space-y-5">
         <header className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">
-              Photo upload
-            </p>
-            <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-zinc-50">
+            <p className="text-[12.5px] font-medium text-[#8f94a0]">Photo upload</p>
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-[#f3f4f6]">
               {modeHeading}
             </h1>
-            <p className="text-sm leading-relaxed text-zinc-400">{modeHint}</p>
+            <p className="text-sm leading-relaxed text-[#aeb2bc]">{modeHint}</p>
             {fallbackNotice && (
               <p
                 role="status"
-                className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs leading-relaxed text-zinc-400"
+                className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs leading-relaxed text-[#aeb2bc]"
               >
                 {fallbackNotice}
               </p>
@@ -126,7 +124,7 @@ export function PhotoUploadFallback({
             type="button"
             onClick={resetSession}
             aria-label="Start over"
-            className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-zinc-100"
+            className="lens-hud-btn lens-tactile inline-flex min-h-9 shrink-0 items-center gap-1.5 px-2.5 text-xs font-medium"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Reset</span>
@@ -134,30 +132,32 @@ export function PhotoUploadFallback({
         </header>
 
         {activePhotoDataUrl ? (
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.14] bg-[#030304] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.16)]">
             <img
               src={activePhotoDataUrl}
               alt="Captured PC photo"
               className="max-h-[42dvh] w-full object-contain"
             />
             {isScanning && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-[#030304]/60 text-[#f3f4f6] backdrop-blur-[1px]">
                 <div className="lens-scan-beam" aria-hidden="true" />
-                <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-md">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-200" aria-hidden="true" />
+                <div className="relative z-10 inline-flex items-center gap-2.5 rounded-xl border border-white/[0.16] bg-[#08090c]/88 px-4 py-2 text-[12.5px] font-medium backdrop-blur-md">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-white" aria-hidden="true" />
                   <span>Scanning hardware photo...</span>
                 </div>
               </div>
             )}
           </div>
         ) : (
-          <div className="lens-surface flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-700/90 px-5 py-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-zinc-900/90 text-zinc-300 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+          <div className="lens-card flex flex-col items-center justify-center gap-3 rounded-2xl border-dashed border-white/[0.16] px-5 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[13px] border border-white/[0.1] bg-[#0a0b0e] text-[#f3f4f6] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
               <Upload className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-zinc-100">Upload a JPG, PNG, or WebP photo</p>
-              <p className="text-xs text-zinc-400">Resized right on your device before scanning.</p>
+              <p className="text-sm font-medium text-[#f3f4f6]">Upload a JPG, PNG, or WebP photo</p>
+              <p className="text-xs text-[#aeb2bc]">
+                Resized right on your device before scanning.
+              </p>
             </div>
           </div>
         )}
@@ -173,7 +173,7 @@ export function PhotoUploadFallback({
                 type="button"
                 disabled={isScanning}
                 onClick={() => void scanDataUrl(activePhotoDataUrl)}
-                className="lens-tactile inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-white px-3 text-xs font-medium text-zinc-950 hover:bg-zinc-200 disabled:opacity-60"
+                className="lens-btn-chrome lens-tactile inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold disabled:opacity-60"
               >
                 <RefreshCw strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Try again</span>
@@ -185,7 +185,7 @@ export function PhotoUploadFallback({
         {formatError && (
           <p
             role="alert"
-            className="lens-step-enter rounded-xl border border-amber-400/20 bg-amber-950/25 px-3 py-2.5 text-xs text-amber-100"
+            className="lens-step-enter rounded-xl border border-red-400/20 bg-red-950/25 px-3 py-2.5 text-xs text-red-100"
           >
             {formatError}
           </p>
@@ -205,7 +205,7 @@ export function PhotoUploadFallback({
           type="button"
           disabled={isScanning}
           onClick={() => fileInputRef.current?.click()}
-          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+          className="lens-btn-chrome lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-[13px] px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isScanning ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -222,7 +222,7 @@ export function PhotoUploadFallback({
             type="button"
             disabled={isScanning}
             onClick={onRetryCamera}
-            className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-medium text-zinc-400 transition hover:text-zinc-200 disabled:opacity-50"
+            className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-medium text-[#aeb2bc] transition hover:text-[#f3f4f6] disabled:opacity-50"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Try camera again</span>

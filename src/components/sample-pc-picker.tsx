@@ -83,14 +83,14 @@ export function SamplePcPicker({
         aria-expanded={open}
         className={
           subtle
-            ? "lens-tactile flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-zinc-400 hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-zinc-200"
-            : "lens-tactile flex min-h-11 w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#161618] px-3.5 text-sm font-medium text-zinc-200 hover:border-white/[0.16] hover:bg-[#1c1c1f]"
+            ? "lens-btn-titanium lens-tactile flex w-full items-center justify-center gap-1.5 rounded-[12px] px-3 py-2.5 text-[12.5px] font-medium"
+            : "lens-btn-titanium lens-tactile flex min-h-11 w-full items-center justify-between rounded-[12px] px-3.5 text-sm font-medium"
         }
       >
         <span>Try sample PC</span>
         <ChevronDown
           strokeWidth={1.75}
-          className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-200 ease-out ${
+          className={`h-3.5 w-3.5 text-[#8f94a0] transition-transform duration-200 ease-out ${
             open ? "rotate-180" : ""
           }`}
           aria-hidden="true"
@@ -98,7 +98,7 @@ export function SamplePcPicker({
       </button>
 
       {open && (
-        <div className="lens-drawer-enter max-h-72 space-y-1 overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#141416] p-1.5">
+        <div className="lens-drawer-enter max-h-72 space-y-1 overflow-y-auto rounded-2xl border border-white/10 bg-[#0d0e12] p-1.5">
           {SAMPLE_PC_SCENARIOS.map((scenario) => {
             const isLoading = loadingSampleId === scenario.id;
             return (
@@ -117,16 +117,16 @@ export function SamplePcPicker({
                   className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-white/10"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium text-zinc-100">
+                  <span className="block text-[13px] font-medium text-[#f3f4f6]">
                     {scenario.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-zinc-500">
+                  <span className="mt-0.5 block truncate text-[11.5px] text-[#8f94a0]">
                     {scenario.subtitle}
                   </span>
                 </span>
                 {isLoading && (
                   <Loader2
-                    className="h-4 w-4 shrink-0 animate-spin text-zinc-300"
+                    className="h-4 w-4 shrink-0 animate-spin text-[#f3f4f6]"
                     aria-hidden="true"
                   />
                 )}

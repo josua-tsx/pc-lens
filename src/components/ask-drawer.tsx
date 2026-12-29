@@ -105,49 +105,39 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
     }
   }
 
+  const contextParts = [
+    pinContext ? pinContext.label : null,
+    activeStepTitle ?? null,
+    safetyConfirmed ? "Power-off confirmed" : "Safety lock active",
+  ].filter(Boolean);
+
   return (
     <div
       data-testid="ask-drawer"
       role="dialog"
       aria-label="Ask about this photo"
-      className="lens-drawer-enter mt-3 space-y-3 rounded-2xl border border-white/[0.1] bg-[#161618]/95 p-3.5 shadow-2xl backdrop-blur-xl"
+      className="lens-drawer-enter lens-card mt-3 mb-4 space-y-3 rounded-2xl p-4"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xs font-medium text-zinc-100">Ask about this photo</h3>
-            <span className="font-mono text-[10px] text-zinc-500">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-baseline gap-2">
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#f3f4f6]">
+              Ask about this photo
+            </h3>
+            <span className="text-xs text-[#8f94a0] tabular-nums">
               {askHistory.length} / {MAX_ASK_TURNS}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
-            {pinContext && (
-              <span className="rounded-md border border-white/[0.08] bg-white/[0.05] px-1.5 py-0.5 text-zinc-200">
-                {pinContext.label}
-              </span>
-            )}
-            {activeStepTitle && (
-              <span className="rounded-md border border-white/[0.06] bg-white/[0.03] px-1.5 py-0.5 text-zinc-400">
-                {activeStepTitle}
-              </span>
-            )}
-            <span
-              className={`rounded-md px-1.5 py-0.5 ${
-                safetyConfirmed
-                  ? "bg-white/[0.06] text-zinc-300"
-                  : "bg-amber-400/10 text-amber-200/90"
-              }`}
-            >
-              {safetyConfirmed ? "Power-off confirmed" : "Safety lock active"}
-            </span>
-          </div>
+          <p className="border-b border-white/[0.08] pb-2.5 text-xs text-[#8f94a0]">
+            {contextParts.join(" · ")}
+          </p>
         </div>
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close Ask drawer"
-          className="lens-tactile inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-100"
+          className="lens-tactile inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.12] bg-[#0a0b0e] text-[#aeb2bc] hover:border-white/25 hover:text-[#f3f4f6]"
         >
           <X strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -155,17 +145,17 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
 
       {/* Thread */}
       {askHistory.length > 0 && (
-        <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-48 space-y-2.5 overflow-y-auto pr-1">
           {askHistory.map((turn, index) => (
             <div
               key={`${index}-${turn.question}`}
-              className="lens-step-enter space-y-1 text-xs leading-relaxed"
+              className="lens-step-enter space-y-1.5 text-[13px] leading-relaxed"
             >
-              <div className="rounded-xl bg-white/[0.08] px-3 py-2 text-zinc-100">
+              <div className="ml-6 rounded-[14px] rounded-br-[4px] border border-white/10 bg-white/[0.08] px-3 py-2 text-[#f3f4f6]">
                 <span className="sr-only">You asked: </span>
                 {turn.question}
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-zinc-300">
+              <div className="mr-2 rounded-[14px] rounded-bl-[4px] border border-white/[0.09] bg-[#0a0b0e] px-3 py-2.5 text-[#aeb2bc]">
                 <span className="sr-only">PC Lens answered: </span>
                 {turn.answer}
               </div>
@@ -179,7 +169,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
       {askError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-400/20 bg-red-950/25 px-3 py-2 text-xs text-red-200"
+          className="rounded-xl border border-red-400/20 bg-red-950/25 px-3 py-2 text-xs text-red-100"
         >
           {askError}
         </div>
@@ -187,7 +177,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
 
       {/* Limit notice */}
       {limitReached && (
-        <p className="rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs text-zinc-400">
+        <p className="rounded-xl border border-white/[0.08] bg-[#0a0b0e] px-3 py-2 text-xs text-[#aeb2bc]">
           5-question limit reached for this scan. Retake or start a new scan to ask more.
         </p>
       )}
@@ -212,13 +202,13 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
           placeholder={
             limitReached ? "Limit reached for this scan" : "Ask about the highlighted part..."
           }
-          className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/[0.1] bg-[#0e0e10] px-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-white/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-10 min-w-0 flex-1 rounded-[11px] border border-white/[0.14] bg-[#0a0b0e] px-3 text-[13px] text-[#f3f4f6] placeholder:text-[#8f94a0] focus:border-white/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={isAsking || limitReached || photoUnavailable}
           aria-label="Send"
-          className="lens-tactile inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-xs font-medium text-zinc-950 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+          className="lens-btn-chrome lens-tactile inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[11px] px-3.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isAsking ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

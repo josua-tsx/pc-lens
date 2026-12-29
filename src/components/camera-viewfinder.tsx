@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Camera, Flashlight, FlashlightOff, Loader2, RotateCcw, Upload, X } from "lucide-react";
+import { Flashlight, FlashlightOff, Loader2, RotateCcw, Upload, X } from "lucide-react";
 import { PhotoUploadFallback } from "@/components/photo-upload-fallback";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
 import type { ScanMode } from "@/lib/contracts/scan";
@@ -24,6 +24,12 @@ const MODE_HEADINGS: Record<ScanMode, string> = {
   back_panel: "Back-of-PC scan",
   inside_case: "Inside-case scan",
   led_closeup: "Close-up of debug light",
+};
+
+const MODE_SHORT: Record<ScanMode, string> = {
+  back_panel: "Back of PC",
+  inside_case: "Inside case",
+  led_closeup: "LED close-up",
 };
 
 function getCameraFallbackMessage(error: unknown): string {
@@ -366,7 +372,7 @@ export function CameraViewfinder() {
 
   return (
     <section
-      className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-black"
+      className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[#030304]"
       aria-label={MODE_HEADINGS[scanMode]}
     >
       {/* Live rear-camera video stage */}
@@ -380,24 +386,27 @@ export function CameraViewfinder() {
 
       {/* Subtle gradient scrims for legible overlays */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/80 via-black/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#030304]/85 via-[#030304]/40 to-transparent"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/90 via-black/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#030304]/95 via-[#030304]/60 to-transparent"
         aria-hidden="true"
       />
 
-      {/* Corner framing brackets */}
+      {/* Corner framing brackets + center reticle */}
       <div
         data-testid="framing-brackets"
-        className="pointer-events-none absolute inset-x-7 inset-y-28 mx-auto max-w-xl sm:inset-x-10 sm:inset-y-28"
+        className="pointer-events-none absolute inset-x-7 inset-y-28 mx-auto max-w-xl sm:inset-x-10"
         aria-hidden="true"
       >
-        <span className="absolute top-0 left-0 h-8 w-8 rounded-tl-xl border-t-2 border-l-2 border-white/75" />
-        <span className="absolute top-0 right-0 h-8 w-8 rounded-tr-xl border-t-2 border-r-2 border-white/75" />
-        <span className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-xl border-b-2 border-l-2 border-white/75" />
-        <span className="absolute right-0 bottom-0 h-8 w-8 rounded-br-xl border-r-2 border-b-2 border-white/75" />
+        <span className="absolute top-0 left-0 h-7 w-7 rounded-tl-lg border-t-2 border-l-2 border-white/85" />
+        <span className="absolute top-0 right-0 h-7 w-7 rounded-tr-lg border-t-2 border-r-2 border-white/85" />
+        <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-lg border-b-2 border-l-2 border-white/85" />
+        <span className="absolute right-0 bottom-0 h-7 w-7 rounded-br-lg border-r-2 border-b-2 border-white/85" />
+        <span className="absolute top-1/2 left-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/45">
+          <span className="h-1 w-1 rounded-full bg-white" />
+        </span>
       </div>
 
       {/* Lens scan beam during capture / analysis */}
@@ -409,10 +418,9 @@ export function CameraViewfinder() {
 
       {/* Top overlay bar */}
       <header className="relative z-10 mx-auto flex w-full max-w-lg items-center justify-between gap-2 px-4 pt-4">
-        <div className="inline-flex min-h-9 items-center gap-2 rounded-full bg-black/55 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl">
-          <Camera strokeWidth={1.75} className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
-          <span>{MODE_HEADINGS[scanMode]}</span>
-        </div>
+        <span className="text-[15px] font-semibold tracking-[-0.015em] text-[#f3f4f6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+          {MODE_SHORT[scanMode]}
+        </span>
 
         <div className="flex items-center gap-2">
           {torchSupported && (
@@ -421,10 +429,8 @@ export function CameraViewfinder() {
               onClick={() => void handleToggleTorch()}
               aria-pressed={torchOn}
               aria-label={torchOn ? "Turn off flash" : "Turn on flash"}
-              className={`lens-tactile inline-flex h-10 w-10 items-center justify-center rounded-full ring-1 backdrop-blur-xl ${
-                torchOn
-                  ? "bg-white text-zinc-950 ring-white"
-                  : "bg-black/55 text-zinc-100 ring-white/20 hover:bg-black/75"
+              className={`lens-tactile inline-flex h-9 w-9 items-center justify-center rounded-[10px] ${
+                torchOn ? "lens-btn-chrome" : "lens-hud-btn"
               }`}
             >
               {torchOn ? (
@@ -439,7 +445,7 @@ export function CameraViewfinder() {
             type="button"
             onClick={handleReset}
             aria-label="Start over"
-            className="lens-tactile inline-flex h-10 items-center gap-1 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/20 backdrop-blur-xl hover:bg-black/75"
+            className="lens-hud-btn lens-tactile inline-flex h-9 items-center gap-1.5 px-3 text-[12.5px] font-medium"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -450,8 +456,8 @@ export function CameraViewfinder() {
       {/* Center initializing / capturing status */}
       {(cameraStatus === "initializing" || cameraStatus === "capturing" || isScanning) && (
         <div className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-4 py-2 text-xs font-medium text-zinc-100 backdrop-blur-md">
-            <Loader2 className="h-4 w-4 animate-spin text-zinc-200" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2.5 rounded-xl border border-white/[0.16] bg-[#08090c]/85 px-4 py-2.5 text-[12.5px] font-medium text-[#f3f4f6] backdrop-blur-md">
+            <Loader2 className="h-4 w-4 animate-spin text-white" aria-hidden="true" />
             <span>
               {cameraStatus === "initializing"
                 ? "Opening rear camera..."
@@ -462,11 +468,11 @@ export function CameraViewfinder() {
       )}
 
       {/* Bottom angle hint & controls */}
-      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-col gap-3 px-4 pb-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-col gap-3.5 px-4 pb-7">
         {torchError && (
           <p
             role="status"
-            className="mx-auto rounded-full border border-amber-400/30 bg-amber-950/75 px-3 py-1 text-[11px] font-medium text-amber-100 backdrop-blur-md"
+            className="mx-auto rounded-[10px] border border-white/15 bg-[#08090c]/85 px-3 py-1.5 text-[11.5px] font-medium text-[#f3f4f6] backdrop-blur-md"
           >
             {torchError}
           </p>
@@ -474,20 +480,20 @@ export function CameraViewfinder() {
 
         <p
           data-testid="angle-hint"
-          className="mx-auto max-w-full rounded-full border border-white/15 bg-black/65 px-3.5 py-1.5 text-center text-xs font-medium text-zinc-100 backdrop-blur-md"
+          className="mx-auto max-w-full rounded-[10px] bg-[#08090c]/75 px-3.5 py-2 text-center text-[12.5px] font-medium text-[#f3f4f6] backdrop-blur-md"
         >
           {ANGLE_HINTS[scanMode]}
         </p>
 
         {showSampleSheet && (
-          <div className="lens-drawer-enter rounded-2xl border border-white/15 bg-zinc-950/90 p-3 backdrop-blur-xl">
+          <div className="lens-drawer-enter rounded-2xl border border-white/[0.14] bg-[#0b0c10]/95 p-3 backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-200">Choose a sample PC photo</span>
+              <span className="text-xs font-medium text-[#f3f4f6]">Choose a sample PC photo</span>
               <button
                 type="button"
                 onClick={() => setShowSampleSheet(false)}
                 aria-label="Close sample picker"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#aeb2bc] transition hover:bg-white/[0.08] hover:text-[#f3f4f6]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -518,7 +524,7 @@ export function CameraViewfinder() {
               type="button"
               disabled={isScanning}
               onClick={() => fileInputRef.current?.click()}
-              className="lens-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-xs font-medium text-zinc-100 ring-1 ring-white/20 backdrop-blur-xl hover:bg-black/80 disabled:opacity-50"
+              className="lens-hud-btn lens-tactile inline-flex min-h-11 items-center gap-1.5 px-3.5 text-[13px] font-medium disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Upload</span>
@@ -531,9 +537,9 @@ export function CameraViewfinder() {
               disabled={cameraStatus !== "active" || isScanning}
               onClick={() => void handleShutterCapture()}
               aria-label="Scan"
-              className="lens-tactile group relative flex h-[74px] w-[74px] items-center justify-center rounded-full border-[3px] border-white bg-white/10 p-1 active:scale-90 disabled:opacity-50"
+              className="lens-tactile group relative flex h-[78px] w-[78px] items-center justify-center rounded-full border-2 border-white/90 bg-white/[0.08] p-1 shadow-[0_10px_34px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.4)] active:scale-90 disabled:opacity-50"
             >
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-[11px] font-semibold tracking-wide text-zinc-950 transition duration-200 group-hover:scale-95 group-hover:bg-zinc-200">
+              <span className="lens-pin-chrome flex h-full w-full items-center justify-center rounded-full text-xs font-semibold transition duration-200 group-hover:scale-95">
                 Scan
               </span>
             </button>
@@ -544,7 +550,7 @@ export function CameraViewfinder() {
               type="button"
               disabled={isScanning}
               onClick={() => setShowSampleSheet((open) => !open)}
-              className="lens-tactile inline-flex min-h-11 items-center rounded-full bg-black/55 px-3.5 text-xs font-medium text-zinc-100 ring-1 ring-white/20 backdrop-blur-xl hover:bg-black/80 disabled:opacity-50"
+              className="lens-hud-btn lens-tactile inline-flex min-h-11 items-center px-3.5 text-[13px] font-medium disabled:opacity-50"
             >
               <span>Try sample PC</span>
             </button>

@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ChevronRight, Loader2 } from "lucide-react";
+import { PcLensLogo } from "@/components/pc-lens-logo";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
 import { parseApiErrorMessage } from "@/lib/api-errors";
 import {
@@ -35,6 +37,73 @@ const QUICK_PICKS: QuickPickOption[] = [
     subtitle: "Quick wall & power switch check",
   },
 ];
+
+function SymptomGlyph({ bucket }: { bucket: QuickPickBucket }) {
+  if (bucket === "no_display") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect
+          x="3"
+          y="4.5"
+          width="18"
+          height="12"
+          rx="2"
+          stroke="#f3f4f6"
+          strokeWidth="1.4"
+          strokeOpacity="0.9"
+        />
+        <path
+          d="M9 20H15M12 16.5V20"
+          stroke="#f3f4f6"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeOpacity="0.55"
+        />
+        <path d="M7.5 10.5H16.5" stroke="#8f94a0" strokeWidth="1.1" strokeDasharray="2 2" />
+      </svg>
+    );
+  }
+  if (bucket === "debug_light") {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect
+          x="4"
+          y="4"
+          width="16"
+          height="16"
+          rx="2.5"
+          stroke="#f3f4f6"
+          strokeWidth="1.3"
+          strokeOpacity="0.8"
+        />
+        <path
+          d="M8 8.5H13.5M8 12H12M8 15.5H15"
+          stroke="#8f94a0"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <circle cx="16.5" cy="9" r="3" fill="#f59e0b" fillOpacity="0.22" />
+        <circle cx="16.5" cy="9" r="1.5" fill="#f59e0b" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="5"
+        y="4"
+        width="14"
+        height="16"
+        rx="2.5"
+        stroke="#f3f4f6"
+        strokeWidth="1.3"
+        strokeOpacity="0.8"
+      />
+      <path d="M12 7.5V11" stroke="#f3f4f6" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="12" cy="15.2" r="2.2" stroke="#8f94a0" strokeWidth="1.3" />
+    </svg>
+  );
+}
 
 export function SymptomPicker() {
   const selectQuickPick = useTriageStore((state) => state.selectQuickPick);
@@ -95,92 +164,171 @@ export function SymptomPicker() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-10 px-5 py-8 sm:justify-center sm:gap-12 sm:py-16">
-      <div className="space-y-8">
-        <header className="space-y-3">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-5 pb-7 sm:px-8 lg:px-12 lg:pb-12">
+      <header className="flex items-center justify-between gap-3 pb-4 lg:pb-5">
+        <div className="flex items-center gap-3">
+          <PcLensLogo size={36} className="shrink-0" />
+          <span className="text-[16px] font-semibold tracking-[-0.025em] text-[#f3f4f6]">
             PC Lens
-          </p>
-          <h1 className="text-[28px] leading-[1.15] font-semibold tracking-tight text-zinc-50">
-            What is your PC doing right now?
-          </h1>
-          <p className="text-sm leading-relaxed text-zinc-400">
-            Pick a symptom for a calm, step-by-step visual check. No login required.
-          </p>
-        </header>
+          </span>
+        </div>
+        <span className="text-xs text-[#8f94a0]">
+          <span className="sm:hidden">No login</span>
+          <span className="hidden sm:inline">No login required</span>
+        </span>
+      </header>
+      <div className="lens-chrome-rule mb-6 lg:mb-10" aria-hidden="true" />
 
-        <div className="lens-stagger space-y-2.5" role="group" aria-label="Quick symptom options">
-          {QUICK_PICKS.map((option) => (
-            <button
-              key={option.bucket}
-              type="button"
-              onClick={() => selectQuickPick(option.bucket)}
-              className="lens-surface lens-tactile group flex w-full items-center justify-between gap-4 rounded-2xl border border-white/[0.08] px-4 py-4 text-left hover:border-white/[0.18] hover:bg-[#1c1c1f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium tracking-[-0.01em] text-zinc-100">
-                  {option.title}
+      <div className="flex flex-1 flex-col justify-between gap-8 lg:grid lg:grid-cols-[460px_minmax(0,1fr)] lg:items-center lg:gap-14">
+        <div className="flex flex-col gap-7">
+          <div className="space-y-3">
+            <h1 className="text-[29px] leading-[1.1] font-semibold tracking-[-0.032em] text-[#f3f4f6] lg:text-[42px] lg:leading-[1.08]">
+              What is your PC doing right now?
+            </h1>
+            <p className="max-w-[420px] text-sm leading-relaxed text-[#aeb2bc] lg:text-[15px]">
+              Point your phone at your desktop. PC Lens drops clean pins directly on your hardware
+              photo and guides one safe, reversible fix at a time.
+            </p>
+          </div>
+
+          <div className="lens-stagger space-y-2.5" role="group" aria-label="Quick symptom options">
+            {QUICK_PICKS.map((option) => (
+              <button
+                key={option.bucket}
+                type="button"
+                onClick={() => selectQuickPick(option.bucket)}
+                className="lens-card lens-tactile group flex w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[11px] border border-white/[0.09] bg-[#0a0b0e] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
+                  <SymptomGlyph bucket={option.bucket} />
                 </span>
-                <span className="mt-0.5 block text-[13px] text-zinc-400">{option.subtitle}</span>
-              </span>
-              <ChevronRight
-                strokeWidth={1.75}
-                className="h-4 w-4 shrink-0 text-zinc-600 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-zinc-300"
-                aria-hidden="true"
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] leading-snug font-semibold tracking-[-0.015em] text-[#f3f4f6]">
+                    {option.title}
+                  </span>
+                  <span className="mt-0.5 block text-[13px] text-[#aeb2bc]">{option.subtitle}</span>
+                </span>
+                <ChevronRight
+                  strokeWidth={1.75}
+                  className="h-4 w-4 shrink-0 text-[#8f94a0] transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[#f3f4f6]"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+            <label
+              htmlFor="symptom-input"
+              className="block text-[12.5px] font-medium text-[#aeb2bc]"
+            >
+              Or describe it in one line
+            </label>
+            <div className="flex items-center gap-1.5 rounded-[14px] border border-white/[0.16] bg-[#0a0b0e] p-1.5 pl-3.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)] transition duration-200 focus-within:border-white/30">
+              <input
+                id="symptom-input"
+                type="text"
+                value={symptomText}
+                onChange={(event) => {
+                  setSymptomText(event.target.value);
+                  if (errorMessage) {
+                    setErrorMessage(null);
+                  }
+                }}
+                maxLength={MAX_SYMPTOM_LENGTH}
+                placeholder="Or describe what's happening..."
+                className="min-h-10 min-w-0 flex-1 bg-transparent text-[13.5px] text-[#f3f4f6] placeholder:text-[#8f94a0] focus:outline-none"
+                aria-invalid={errorMessage !== null}
+                aria-describedby={errorMessage ? "symptom-error" : undefined}
               />
-            </button>
-          ))}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                aria-label="Check symptom"
+                className="lens-btn-chrome lens-tactile inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ArrowRight strokeWidth={2} className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {errorMessage && (
+              <p
+                id="symptom-error"
+                role="alert"
+                className="lens-step-enter rounded-xl border border-red-400/20 bg-red-950/25 px-3 py-2 text-xs text-red-200"
+              >
+                {errorMessage}
+              </p>
+            )}
+
+            <div className="pt-2">
+              <div className="lens-chrome-rule mb-4" aria-hidden="true" />
+              <SamplePcPicker subtle />
+            </div>
+          </form>
+        </div>
+
+        {/* Desktop Optical Preview Stage (purely illustrative, aria-hidden) */}
+        <div
+          aria-hidden="true"
+          className="relative hidden aspect-[4/3.5] overflow-hidden rounded-[20px] border border-white/[0.13] bg-[#030304] shadow-[0_40px_90px_-28px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.16)] lg:block"
+        >
+          <Image
+            src="/samples/sample-cable-mobo.jpg"
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 540px, 0px"
+            className="object-cover brightness-[0.86] contrast-[1.05]"
+            priority
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#040406]/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#040406]/95 via-[#040406]/45 to-transparent" />
+
+          {/* Corner framing marks */}
+          <span className="pointer-events-none absolute top-14 left-7 h-5 w-5 rounded-tl-[5px] border-t-[1.5px] border-l-[1.5px] border-white/60" />
+          <span className="pointer-events-none absolute top-14 right-7 h-5 w-5 rounded-tr-[5px] border-t-[1.5px] border-r-[1.5px] border-white/60" />
+          <span className="pointer-events-none absolute bottom-24 left-7 h-5 w-5 rounded-bl-[5px] border-b-[1.5px] border-l-[1.5px] border-white/60" />
+          <span className="pointer-events-none absolute right-7 bottom-24 h-5 w-5 rounded-br-[5px] border-r-[1.5px] border-b-[1.5px] border-white/60" />
+
+          <div className="absolute inset-x-5 top-4 flex items-center justify-between text-[12.5px]">
+            <span className="font-medium text-[#f3f4f6]/90">Back of PC example</span>
+            <span className="text-[#f3f4f6]/65">Real sample photo</span>
+          </div>
+
+          <div className="absolute top-[31%] left-[41%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
+            <span className="lens-pin-chrome flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_0_0_6px_rgba(255,255,255,0.18),0_8px_26px_rgba(0,0,0,0.78)]">
+              1
+            </span>
+            <span className="rounded-lg border border-white/10 bg-[#08090c]/88 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
+              Display cable · Mobo I/O
+            </span>
+          </div>
+
+          <div className="absolute top-[57%] left-[46%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
+            <span className="lens-pin-chrome flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_8px_24px_rgba(0,0,0,0.7)]">
+              2
+            </span>
+            <span className="rounded-lg border border-white/10 bg-[#08090c]/88 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
+              GPU ports
+            </span>
+          </div>
+
+          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-[14px] border border-white/[0.12] bg-[#0b0c10]/90 px-4 py-3.5 backdrop-blur-xl">
+            <div>
+              <p className="text-sm font-semibold text-[#f3f4f6]">
+                Monitor cable may be in motherboard I/O
+              </p>
+              <p className="mt-0.5 text-[12.5px] text-[#aeb2bc]">
+                Quick visual confirmation before moving any cable.
+              </p>
+            </div>
+            <span className="shrink-0 text-xs text-[#8f94a0] tabular-nums">2 pins</span>
+          </div>
         </div>
       </div>
-
-      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-        <label htmlFor="symptom-input" className="block text-xs font-medium text-zinc-500">
-          Or describe it in one line
-        </label>
-        <div className="flex items-center gap-1.5 rounded-2xl bg-[#161618] p-1.5 ring-1 ring-white/[0.09] transition duration-200 focus-within:ring-white/30">
-          <input
-            id="symptom-input"
-            type="text"
-            value={symptomText}
-            onChange={(event) => {
-              setSymptomText(event.target.value);
-              if (errorMessage) {
-                setErrorMessage(null);
-              }
-            }}
-            maxLength={MAX_SYMPTOM_LENGTH}
-            placeholder="Or describe what's happening..."
-            className="min-h-10 min-w-0 flex-1 bg-transparent px-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-            aria-invalid={errorMessage !== null}
-            aria-describedby={errorMessage ? "symptom-error" : undefined}
-          />
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            aria-label="Check symptom"
-            className="lens-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isSubmitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <ArrowRight strokeWidth={2} className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-        {errorMessage && (
-          <p
-            id="symptom-error"
-            role="alert"
-            className="lens-step-enter rounded-xl border border-red-400/20 bg-red-950/25 px-3 py-2 text-xs text-red-200"
-          >
-            {errorMessage}
-          </p>
-        )}
-
-        <div className="pt-1">
-          <SamplePcPicker subtle />
-        </div>
-      </form>
     </section>
   );
 }

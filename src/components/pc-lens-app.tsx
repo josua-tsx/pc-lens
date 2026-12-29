@@ -19,7 +19,7 @@ export function PcLensApp() {
   }, [hydrateFromStorage]);
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[#0e0e10]">
+    <main className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[#040406]">
       <div key={phase} className="lens-screen-enter flex flex-1 flex-col">
         {phase === "symptom_picker" && <SymptomPicker />}
         {phase === "no_power_inline" && <NoPowerInline />}

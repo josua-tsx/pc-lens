@@ -36,29 +36,30 @@ export function PlaybookPanel() {
     <div className="space-y-3 border-t border-white/[0.08] pt-4">
       {/* Header row with branch & step counter */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium tracking-[0.12em] text-zinc-400 uppercase">
-          {branchLabel}
-        </span>
-        <span className="font-mono text-[11px] text-zinc-400">
+        <span className="text-[12.5px] font-medium text-[#aeb2bc]">{branchLabel}</span>
+        <span className="text-xs text-[#8f94a0] tabular-nums">
           {safeIndex + 1} / {steps.length}
         </span>
       </div>
 
-      {/* Slim monochrome progress bar */}
-      <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+      {/* Slim chrome progress bar */}
+      <div
+        className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.08]"
+        aria-hidden="true"
+      >
         <div
-          className="h-full rounded-full bg-white transition-[width] duration-300 ease-out"
+          className="h-full rounded-full bg-gradient-to-r from-[#aeb2bc] to-white transition-[width] duration-300 ease-out"
           style={{ width: `${((safeIndex + 1) / steps.length) * 100}%` }}
         />
       </div>
 
-      {/* Inline Power-Off Safety Gate with monochrome tactile switch */}
+      {/* Inline Power-Off Safety Gate with machined chrome switch */}
       {activeStep.requiresPowerOff && (
         <label
-          className={`lens-tactile flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 ${
+          className={`lens-tactile flex cursor-pointer items-center justify-between gap-3 rounded-[15px] p-3.5 ${
             safetyConfirmed
-              ? "border-white/25 bg-white/[0.05]"
-              : "border-amber-400/25 bg-amber-950/20"
+              ? "border border-white/10 bg-[#060709]"
+              : "lens-card border-white/[0.14]"
           }`}
         >
           <input
@@ -67,27 +68,27 @@ export function PlaybookPanel() {
             onChange={(event) => setSafetyConfirmed(event.target.checked)}
             className="peer sr-only"
           />
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <p
-              className={`text-xs font-medium ${
-                safetyConfirmed ? "text-zinc-100" : "text-amber-200/90"
+              className={`text-[13px] font-medium ${
+                safetyConfirmed ? "text-[#86efac]" : "text-[#f3f4f6]"
               }`}
             >
               {safetyConfirmed ? "Power-off check confirmed" : "Power off before touching inside"}
             </p>
-            <p className="text-xs leading-relaxed text-zinc-400">
+            <p className="text-xs leading-relaxed text-[#aeb2bc]">
               PSU switch flipped to O (OFF) &amp; front power button pressed once
             </p>
           </div>
           <span
             aria-hidden="true"
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white ${
-              safetyConfirmed ? "bg-white" : "bg-zinc-700"
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-200 ease-out peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white ${
+              safetyConfirmed ? "border-[#4ade80] bg-[#4ade80]" : "border-white/[0.18] bg-[#17181d]"
             }`}
           >
             <span
-              className={`h-6 w-6 rounded-full shadow-sm transition-transform duration-200 ease-out ${
-                safetyConfirmed ? "translate-x-5 bg-zinc-950" : "translate-x-0 bg-zinc-200"
+              className={`h-5 w-5 rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.55)] transition-transform duration-200 ease-out ${
+                safetyConfirmed ? "translate-x-5 bg-[#050507]" : "lens-pin-chrome translate-x-0"
               }`}
             />
           </span>
@@ -99,43 +100,39 @@ export function PlaybookPanel() {
         <div
           key={`locked-${activeStep.id}`}
           data-testid="playbook-locked"
-          className="lens-step-enter lens-surface flex items-center gap-2.5 rounded-2xl border border-white/[0.08] p-3.5 text-xs text-zinc-400"
+          className="lens-step-enter flex items-center gap-2.5 rounded-[14px] border border-white/[0.08] bg-[#0a0b0e] p-3.5 text-[13px] text-[#8f94a0]"
         >
           <Lock
             strokeWidth={1.75}
-            className="h-3.5 w-3.5 shrink-0 text-zinc-500"
+            className="h-3.5 w-3.5 shrink-0 text-[#8f94a0]"
             aria-hidden="true"
           />
           <span>
             Confirm power is off above to unlock:{" "}
-            <strong className="font-medium text-zinc-200">{activeStep.title}</strong>
+            <strong className="font-medium text-[#f3f4f6]">{activeStep.title}</strong>
           </span>
         </div>
       ) : (
         <div
           key={activeStep.id}
           data-testid="playbook-active-step"
-          className="lens-step-enter lens-surface space-y-4 rounded-2xl border border-white/[0.08] p-4"
+          className="lens-step-enter lens-card space-y-4 rounded-2xl p-4"
         >
           <div className="space-y-1.5">
-            <h3 className="text-base font-semibold tracking-tight text-zinc-50">
+            <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-[#f3f4f6]">
               {activeStep.title}
             </h3>
-            <p className="text-sm leading-relaxed text-zinc-300">{activeStep.instruction}</p>
+            <p className="text-[13.5px] leading-relaxed text-[#aeb2bc]">{activeStep.instruction}</p>
           </div>
 
-          <div className="space-y-2.5 border-t border-white/[0.07] pt-3 text-xs leading-relaxed text-zinc-400">
+          <div className="space-y-2.5 border-t border-white/[0.08] pt-3 text-xs leading-relaxed">
             <div className="space-y-0.5">
-              <p className="text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
-                Why this helps
-              </p>
-              <p className="text-zinc-300">{activeStep.whyItHelps}</p>
+              <p className="text-[11.5px] font-semibold text-[#8f94a0]">Why this helps</p>
+              <p className="text-[#f3f4f6]">{activeStep.whyItHelps}</p>
             </div>
             <div className="space-y-0.5">
-              <p className="text-[10px] font-medium tracking-[0.12em] text-zinc-500 uppercase">
-                What to look for
-              </p>
-              <p className="text-zinc-300">{activeStep.visualCue}</p>
+              <p className="text-[11.5px] font-semibold text-[#8f94a0]">What to look for</p>
+              <p className="text-[#f3f4f6]">{activeStep.visualCue}</p>
             </div>
           </div>
 
@@ -143,7 +140,7 @@ export function PlaybookPanel() {
             <button
               type="button"
               onClick={markResolved}
-              className="lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-4 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
+              className="lens-btn-chrome lens-tactile flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold"
             >
               Fixed it!
             </button>
@@ -151,7 +148,7 @@ export function PlaybookPanel() {
             <button
               type="button"
               onClick={advancePlaybookStep}
-              className="lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 text-sm font-medium text-zinc-100 hover:bg-white/[0.11]"
+              className="lens-btn-titanium lens-tactile flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-[13.5px] font-medium"
             >
               {isLastStep
                 ? "Still no display → View hand-off card"
@@ -161,7 +158,7 @@ export function PlaybookPanel() {
             <button
               type="button"
               onClick={escalateToHandoff}
-              className="w-full py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-200"
+              className="w-full py-1.5 text-[12.5px] font-medium text-[#8f94a0] transition hover:text-[#f3f4f6]"
             >
               Still stuck
             </button>
@@ -170,7 +167,7 @@ export function PlaybookPanel() {
       )}
 
       {completedCheckIds.length > 0 && (
-        <p className="text-[11px] text-zinc-500">
+        <p className="text-[11.5px] text-[#8f94a0] tabular-nums">
           {completedCheckIds.length} check{completedCheckIds.length === 1 ? "" : "s"} completed so
           far
         </p>
