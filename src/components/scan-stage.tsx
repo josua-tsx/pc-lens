@@ -8,14 +8,16 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  HelpCircle,
   Loader2,
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
+import { AskDrawer } from "@/components/ask-drawer";
 import { PlaybookPanel } from "@/components/playbook-panel";
 import type { DetectedPin, LedLabel } from "@/lib/contracts/scan";
 import { projectBoxToPin, type Dimensions } from "@/lib/pin-projection";
-import { isInternalBranch } from "@/lib/playbook";
+import { getPlaybookSteps, isInternalBranch } from "@/lib/playbook";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
 
@@ -44,9 +46,11 @@ export function ScanStage() {
   const selectedPinId = useTriageStore((state) => state.selectedPinId);
   const monitorCableConfirmed = useTriageStore((state) => state.monitorCableConfirmed);
   const activeBranch = useTriageStore((state) => state.activeBranch);
+  const currentStepIndex = useTriageStore((state) => state.currentStepIndex);
   const detectedPostCode = useTriageStore((state) => state.detectedPostCode);
   const isScanning = useTriageStore((state) => state.isScanning);
   const scanError = useTriageStore((state) => state.scanError);
+  const isAskOpen = useTriageStore((state) => state.isAskOpen);
 
   const selectPin = useTriageStore((state) => state.selectPin);
   const confirmMonitorCable = useTriageStore((state) => state.confirmMonitorCable);
@@ -56,6 +60,7 @@ export function ScanStage() {
   const setScanning = useTriageStore((state) => state.setScanning);
   const setScanError = useTriageStore((state) => state.setScanError);
   const applyScanResult = useTriageStore((state) => state.applyScanResult);
+  const setAskOpen = useTriageStore((state) => state.setAskOpen);
   const markResolved = useTriageStore((state) => state.markResolved);
   const escalateToHandoff = useTriageStore((state) => state.escalateToHandoff);
   const resetSession = useTriageStore((state) => state.resetSession);
@@ -103,6 +108,15 @@ export function ScanStage() {
     [pins, selectedPinId],
   );
 
+  const activeStepTitle = useMemo(() => {
+    const steps = getPlaybookSteps(activeBranch);
+    if (steps.length === 0) {
+      return null;
+    }
+    const safeIndex = Math.max(0, Math.min(currentStepIndex, steps.length - 1));
+    return steps[safeIndex]?.title ?? null;
+  }, [activeBranch, currentStepIndex]);
+
   async function handleRetryScan() {
     if (!activePhotoDataUrl || !lastScan || isScanning) {
       return;
@@ -141,6 +155,7 @@ export function ScanStage() {
     lastScan.displayCableLocation === "motherboard";
   const showPlaybook =
     isInternalBranch(activeBranch) && (!lastScan || lastScan.sceneStatus === "ok");
+  const askDisabled = photoMissingOnReload || !activePhotoDataUrl;
 
   return (
     <section
@@ -261,20 +276,49 @@ export function ScanStage() {
 
       {/* Collapsible Maps-style Bottom Sheet */}
       <div className="rounded-t-3xl border-t border-zinc-800 bg-zinc-950 px-5 pt-2.5 pb-6 shadow-[0_-16px_40px_rgba(0,0,0,0.65)]">
-        <button
-          type="button"
-          onClick={() => setSheetExpanded((prev) => !prev)}
-          aria-expanded={sheetExpanded}
-          className="mx-auto mb-3 flex w-full items-center justify-center gap-1.5 py-1 text-zinc-500 hover:text-zinc-300"
-        >
-          <span className="h-1 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
-          <span className="sr-only">Toggle details sheet</span>
-          {sheetExpanded ? (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setSheetExpanded((prev) => !prev)}
+            aria-expanded={sheetExpanded}
+            className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 hover:text-zinc-300"
+          >
+            <span className="h-1 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
+            <span className="sr-only">Toggle details sheet</span>
+            {sheetExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={askDisabled}
+            aria-expanded={isAskOpen}
+            title={
+              askDisabled
+                ? "Retake a photo to ask a question about it."
+                : "Ask a question about this photo"
+            }
+            onClick={() => {
+              setSheetExpanded(true);
+              setAskOpen(!isAskOpen);
+            }}
+            className={`inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition ${
+              isAskOpen
+                ? "border-sky-400 bg-sky-400/20 text-sky-100"
+                : "border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-sky-400/60 hover:text-sky-100"
+            } disabled:cursor-not-allowed disabled:opacity-45`}
+          >
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>? Ask</span>
+          </button>
+        </div>
+
+        {sheetExpanded && (
+          <AskDrawer pinContext={selectedPin} activeStepTitle={activeStepTitle} />
+        )}
 
         {scanError && (
           <div

@@ -1,5 +1,6 @@
 import { create, type StateCreator, type StoreApi } from "zustand";
 import { createStore } from "zustand/vanilla";
+import { MAX_ASK_TURNS, type AskTurn } from "@/lib/contracts/ask";
 import type {
   DisplayCableLocation,
   LedLabel,
@@ -57,6 +58,10 @@ export interface TriageState {
   currentStepIndex: number;
   completedCheckIds: string[];
   detectedPostCode: string | null;
+  askHistory: AskTurn[];
+  isAskOpen: boolean;
+  isAsking: boolean;
+  askError: string | null;
   photoMissingOnReload: boolean;
   storageDegraded: boolean;
   hydrated: boolean;
@@ -81,6 +86,7 @@ interface PersistedTriageSession {
   currentStepIndex: number;
   completedCheckIds: string[];
   detectedPostCode: string | null;
+  askHistory: AskTurn[];
 }
 
 export interface TriageActions {
@@ -101,6 +107,10 @@ export interface TriageActions {
   continueWithSafeChecks: () => void;
   setSafetyConfirmed: (confirmed: boolean) => void;
   advancePlaybookStep: () => void;
+  addAskTurn: (turn: AskTurn) => void;
+  setAskOpen: (isOpen: boolean) => void;
+  setAsking: (isAsking: boolean) => void;
+  setAskError: (message: string | null) => void;
   hydrateFromStorage: () => Promise<void>;
   markResolved: () => void;
   escalateToHandoff: () => void;
@@ -135,6 +145,10 @@ function createInitialState(hydrated = false): TriageState {
     currentStepIndex: 0,
     completedCheckIds: [],
     detectedPostCode: null,
+    askHistory: [],
+    isAskOpen: false,
+    isAsking: false,
+    askError: null,
     photoMissingOnReload: false,
     storageDegraded: false,
     hydrated,
@@ -177,6 +191,7 @@ function persistSession(state: TriageState): void {
     currentStepIndex: state.currentStepIndex,
     completedCheckIds: state.completedCheckIds,
     detectedPostCode: state.detectedPostCode,
+    askHistory: state.askHistory,
   };
 
   try {
@@ -346,6 +361,10 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
         lastScan: null,
         selectedPinId: null,
         monitorCableConfirmed: null,
+        askHistory: [],
+        isAskOpen: false,
+        isAsking: false,
+        askError: null,
         photoMissingOnReload: false,
         // Mandatory auto-relock when opening inside_case or led_closeup camera
         safetyConfirmed: shouldRelockForCamera("camera", mode) ? false : state.safetyConfirmed,
@@ -357,6 +376,10 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
       setAndPersist({
         activePhotoId: photoId,
         activePhotoDataUrl: dataUrl,
+        askHistory: [],
+        isAskOpen: false,
+        isAsking: false,
+        askError: null,
         photoMissingOnReload: false,
         scanError: null,
       });
@@ -413,6 +436,9 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
           currentStepIndex: branchChanged ? 0 : state.currentStepIndex,
           safetyConfirmed: branchChanged ? false : state.safetyConfirmed,
           detectedPostCode: nextPostCode,
+          askHistory: [],
+          isAsking: false,
+          askError: null,
           scanError: null,
           isScanning: false,
         };
@@ -495,6 +521,30 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
       });
     },
 
+    addAskTurn: (turn) => {
+      setAndPersist((state) => {
+        if (state.askHistory.length >= MAX_ASK_TURNS) {
+          return {};
+        }
+        return {
+          askHistory: [...state.askHistory, turn],
+          askError: null,
+        };
+      });
+    },
+
+    setAskOpen: (isOpen) => {
+      set({ isAskOpen: isOpen });
+    },
+
+    setAsking: (isAsking) => {
+      set({ isAsking });
+    },
+
+    setAskError: (message) => {
+      set({ askError: message, isAsking: false });
+    },
+
     hydrateFromStorage: async () => {
       const storage = getSessionStorage();
       if (!storage) {
@@ -573,6 +623,20 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
             ? parsed.completedCheckIds.filter((item): item is string => typeof item === "string")
             : [],
           detectedPostCode: parsed.detectedPostCode ?? null,
+          askHistory: Array.isArray(parsed.askHistory)
+            ? parsed.askHistory
+                .filter(
+                  (item): item is AskTurn =>
+                    typeof item === "object" &&
+                    item !== null &&
+                    typeof (item as AskTurn).question === "string" &&
+                    typeof (item as AskTurn).answer === "string",
+                )
+                .slice(0, MAX_ASK_TURNS)
+            : [],
+          isAskOpen: false,
+          isAsking: false,
+          askError: null,
           photoMissingOnReload: photoMissing,
           hydrated: true,
           scanError: null,
