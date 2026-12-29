@@ -197,9 +197,9 @@ export function SymptomPicker() {
       </header>
       <div className="lens-chrome-rule mb-6 lg:mb-8" aria-hidden="true" />
 
-      <div className="grid flex-1 grid-cols-1 content-start gap-7 lg:grid-cols-[440px_minmax(0,1fr)] lg:grid-rows-[auto_auto] lg:content-center lg:items-center lg:gap-x-14 lg:gap-y-4">
+      <div className="grid flex-1 grid-cols-1 content-start gap-8 lg:grid-cols-[440px_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-14">
         {/* Left column: calm, airy primary triage flow */}
-        <div className="flex flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="flex flex-col gap-6">
           <div className="space-y-3">
             <h1 className="text-[29px] leading-[1.1] font-semibold tracking-[-0.032em] text-[#f3f4f6] lg:text-[42px] lg:leading-[1.08]">
               What is your PC doing right now?
@@ -314,81 +314,70 @@ export function SymptomPicker() {
           </form>
         </div>
 
-        {/* Desktop Optical Preview Stage (purely illustrative, aria-hidden) */}
-        <div
-          aria-hidden="true"
-          className="relative hidden aspect-[16/10.5] overflow-hidden rounded-[20px] border border-white/[0.13] bg-[#030304] shadow-[0_40px_90px_-28px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.16)] lg:col-start-2 lg:row-start-1 lg:block"
-        >
-          <Image
-            src="/samples/sample-cable-mobo.jpg"
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 540px, 0px"
-            className="object-cover brightness-[0.86] contrast-[1.05]"
-            priority
-          />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#040406]/85 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#040406]/95 via-[#040406]/45 to-transparent" />
-
-          {/* Corner framing marks */}
-          <span className="pointer-events-none absolute top-12 left-7 h-5 w-5 rounded-tl-[5px] border-t-[1.5px] border-l-[1.5px] border-white/60" />
-          <span className="pointer-events-none absolute top-12 right-7 h-5 w-5 rounded-tr-[5px] border-t-[1.5px] border-r-[1.5px] border-white/60" />
-          <span className="pointer-events-none absolute bottom-24 left-7 h-5 w-5 rounded-bl-[5px] border-b-[1.5px] border-l-[1.5px] border-white/60" />
-          <span className="pointer-events-none absolute right-7 bottom-24 h-5 w-5 rounded-br-[5px] border-r-[1.5px] border-b-[1.5px] border-white/60" />
-
-          <div className="absolute inset-x-5 top-4 flex items-center justify-between text-[12.5px]">
-            <span className="font-medium text-[#f3f4f6]/90">Back of PC example</span>
-            <span className="text-[#f3f4f6]/65">Real sample photo</span>
-          </div>
-
-          <div className="absolute top-[31%] left-[41%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
-            <span className="lens-pin-chrome flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_0_0_6px_rgba(255,255,255,0.18),0_8px_26px_rgba(0,0,0,0.78)]">
-              1
-            </span>
-            <span className="rounded-lg border border-white/10 bg-[#08090c]/88 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
-              Display cable · Mobo I/O
-            </span>
-          </div>
-
-          <div className="absolute top-[57%] left-[46%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
-            <span className="lens-pin-chrome flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_8px_24px_rgba(0,0,0,0.7)]">
-              2
-            </span>
-            <span className="rounded-lg border border-white/10 bg-[#08090c]/88 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
-              GPU ports
-            </span>
-          </div>
-
-          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-[14px] border border-white/[0.12] bg-[#0b0c10]/90 px-4 py-3.5 backdrop-blur-xl">
-            <div>
-              <p className="text-sm font-semibold text-[#f3f4f6]">
-                Monitor cable may be in motherboard I/O
-              </p>
-              <p className="mt-0.5 text-[12.5px] text-[#aeb2bc]">
-                Quick visual confirmation before moving any cable.
-              </p>
+        {/* Right column: single cohesive "How it works" example card */}
+        <div className="flex flex-col gap-4 lg:rounded-[20px] lg:border lg:border-white/[0.1] lg:bg-[#0b0c10] lg:p-5">
+          <div className="space-y-1.5">
+            <div className="hidden items-center justify-between lg:flex">
+              <span className="text-xs font-medium text-[#f3f4f6]">How it works</span>
+              <span className="text-xs text-[#8f94a0]">Example scan</span>
             </div>
-            <span className="shrink-0 text-xs text-[#8f94a0] tabular-nums">2 pins</span>
+            <ol
+              aria-label="How PC Lens works"
+              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:justify-start"
+            >
+              <li>1. Pick issue</li>
+              <li aria-hidden="true" className="text-[#6e7380]">
+                ·
+              </li>
+              <li>2. Snap a photo</li>
+              <li aria-hidden="true" className="text-[#6e7380]">
+                ·
+              </li>
+              <li>3. Follow 1 safe fix</li>
+            </ol>
           </div>
-        </div>
 
-        {/* Shared utility footer: quiet 3-step caption + single SamplePcPicker */}
-        <div className="flex flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-          <ol
-            aria-label="How PC Lens works"
-            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:justify-start"
+          <div
+            aria-hidden="true"
+            className="relative hidden aspect-[16/9.5] overflow-hidden rounded-[14px] border border-white/[0.1] bg-[#030304] lg:block"
           >
-            <li>1. Pick issue</li>
-            <li aria-hidden="true" className="text-[#6e7380]">
-              ·
-            </li>
-            <li>2. Snap photo</li>
-            <li aria-hidden="true" className="text-[#6e7380]">
-              ·
-            </li>
-            <li>3. One safe fix</li>
-          </ol>
-          <div className="lg:w-44 lg:shrink-0">
+            <Image
+              src="/samples/sample-cable-mobo.jpg"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 540px, 0px"
+              className="object-cover brightness-[0.86] contrast-[1.05]"
+              priority
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#040406]/95 via-[#040406]/55 to-transparent" />
+
+            <div className="absolute top-[28%] left-[35%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
+              <span className="lens-pin-chrome flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_0_0_5px_rgba(255,255,255,0.16),0_8px_24px_rgba(0,0,0,0.78)]">
+                1
+              </span>
+              <span className="rounded-lg border border-white/10 bg-[#08090c]/90 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
+                Motherboard ports (avoid)
+              </span>
+            </div>
+
+            <div className="absolute top-[57%] left-[43%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 tabular-nums">
+              <span className="lens-pin-chrome flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-white text-xs font-bold shadow-[0_8px_24px_rgba(0,0,0,0.7)]">
+                2
+              </span>
+              <span className="rounded-lg border border-white/10 bg-[#08090c]/90 px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-[#f3f4f6] backdrop-blur-md">
+                Graphics card (plug here)
+              </span>
+            </div>
+
+            <p className="absolute inset-x-4 bottom-3 text-xs text-[#d1d5db]">
+              PC Lens spots parts on your own photo and drops tappable pins like these.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-center text-xs text-[#8f94a0] lg:text-left">
+              No PC nearby? Run a real scan on a sample photo:
+            </p>
             <SamplePcPicker subtle />
           </div>
         </div>
