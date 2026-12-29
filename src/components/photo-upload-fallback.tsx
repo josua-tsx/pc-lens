@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Loader2, RefreshCw, RotateCcw, Upload } from "lucide-react";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
+import type { ScanFocus } from "@/lib/contracts/scan";
 import { ImageFormatError, resizeImageFile } from "@/lib/image-resize";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
@@ -13,12 +14,21 @@ interface PhotoUploadFallbackProps {
   onRetryCamera?: () => void;
 }
 
+function toScanFocus(branch: string | null): ScanFocus | undefined {
+  if (branch === "front_panel" || branch === "cooling_airflow" || branch === "storage_missing") {
+    return branch;
+  }
+  return undefined;
+}
+
 export function PhotoUploadFallback({
   fallbackNotice = null,
   initialFormatError = null,
   onRetryCamera,
 }: PhotoUploadFallbackProps = {}) {
   const scanMode = useTriageStore((state) => state.scanMode) ?? "back_panel";
+  const activeBranch = useTriageStore((state) => state.activeBranch);
+  const scanFocus = scanMode === "inside_case" ? toScanFocus(activeBranch) : undefined;
   const activePhotoDataUrl = useTriageStore((state) => state.activePhotoDataUrl);
   const isScanning = useTriageStore((state) => state.isScanning);
   const scanError = useTriageStore((state) => state.scanError);
@@ -52,6 +62,7 @@ export function PhotoUploadFallback({
 
     const result = await runPhotoScan({
       mode: scanMode,
+      focus: scanFocus,
       dataUrl,
       mimeType: "image/jpeg",
       signal: controller.signal,
@@ -95,11 +106,17 @@ export function PhotoUploadFallback({
         : "Back-of-PC scan";
 
   const modeHint =
-    scanMode === "led_closeup"
-      ? "Upload a closer photo of the glowing motherboard LED so its printed label is readable."
-      : scanMode === "inside_case"
-        ? "Upload a clear photo showing the motherboard edge near the RAM and power connectors."
-        : "Stand back slightly so both the top motherboard ports and lower graphics card slots fit in the photo.";
+    scanFocus === "front_panel"
+      ? "Upload a clear photo of the bottom-right corner of the motherboard where the thin case-button wires plug in."
+      : scanFocus === "cooling_airflow"
+        ? "Upload a wide photo inside your case showing the CPU cooler, fans, and fan headers near the top edge."
+        : scanFocus === "storage_missing"
+          ? "Upload a photo showing your M.2 SSD slot and/or the flat SATA cables going to your drive."
+          : scanMode === "led_closeup"
+            ? "Upload a closer photo of the glowing motherboard LED so its printed label is readable."
+            : scanMode === "inside_case"
+              ? "Upload a clear photo showing the motherboard edge near the RAM and power connectors."
+              : "Stand back slightly so both the top motherboard ports and lower graphics card slots fit in the photo.";
 
   return (
     <section className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-between gap-6 px-5 py-6 sm:justify-center sm:py-12">
@@ -215,7 +232,12 @@ export function PhotoUploadFallback({
           <span>{activePhotoDataUrl ? "Choose a different photo" : "Upload photo"}</span>
         </button>
 
-        <SamplePcPicker onBeforeRun={startNewController} subtle />
+        <div className="space-y-1.5">
+          <p className="text-center text-xs text-[#8f94a0]">
+            Need to see how it works first? Try a real sample photo.
+          </p>
+          <SamplePcPicker onBeforeRun={startNewController} subtle />
+        </div>
 
         {onRetryCamera && (
           <button

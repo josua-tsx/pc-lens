@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 import { Flashlight, FlashlightOff, Loader2, RotateCcw, Upload, X } from "lucide-react";
 import { PhotoUploadFallback } from "@/components/photo-upload-fallback";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
-import type { ScanMode } from "@/lib/contracts/scan";
+import type { ScanFocus, ScanMode } from "@/lib/contracts/scan";
 import { ImageFormatError, resizeBlobToJpeg, resizeImageFile } from "@/lib/image-resize";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
@@ -85,8 +85,23 @@ function canvasToJpegBlob(canvas: HTMLCanvasElement, quality = 0.92): Promise<Bl
   });
 }
 
+const FOCUS_HINTS: Record<ScanFocus, string> = {
+  front_panel: "Point at bottom-right motherboard edge (thin case-button wires)",
+  cooling_airflow: "Point at CPU cooler, fans & top fan plugs",
+  storage_missing: "Point at M.2 SSD slot & flat drive cables",
+};
+
+function toScanFocus(branch: string | null): ScanFocus | undefined {
+  if (branch === "front_panel" || branch === "cooling_airflow" || branch === "storage_missing") {
+    return branch;
+  }
+  return undefined;
+}
+
 export function CameraViewfinder() {
   const scanMode = useTriageStore((state) => state.scanMode) ?? "back_panel";
+  const activeBranch = useTriageStore((state) => state.activeBranch);
+  const scanFocus = scanMode === "inside_case" ? toScanFocus(activeBranch) : undefined;
   const activePhotoDataUrl = useTriageStore((state) => state.activePhotoDataUrl);
   const scanError = useTriageStore((state) => state.scanError);
   const isScanning = useTriageStore((state) => state.isScanning);
@@ -255,6 +270,7 @@ export function CameraViewfinder() {
 
     const result = await runPhotoScan({
       mode: scanMode,
+      focus: scanFocus,
       dataUrl,
       mimeType: "image/jpeg",
       signal: controller.signal,
@@ -482,7 +498,7 @@ export function CameraViewfinder() {
           data-testid="angle-hint"
           className="mx-auto max-w-full rounded-[10px] bg-[#08090c]/75 px-3.5 py-2 text-center text-[12.5px] font-medium text-[#f3f4f6] backdrop-blur-md"
         >
-          {ANGLE_HINTS[scanMode]}
+          {scanFocus ? FOCUS_HINTS[scanFocus] : ANGLE_HINTS[scanMode]}
         </p>
 
         {showSampleSheet && (

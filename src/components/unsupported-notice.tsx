@@ -49,9 +49,11 @@ export function UnsupportedNotice() {
             </p>
             <ul className="space-y-2 text-[13px] text-[#aeb2bc]">
               <li>Black screen</li>
-              <li>Debug LEDs</li>
+              <li>Debug LEDs / Q-Codes</li>
               <li>Won&apos;t power on</li>
-              <li>Display cable</li>
+              <li>Beep codes</li>
+              <li>Overheating / fans</li>
+              <li>Missing SSD / drive</li>
             </ul>
           </div>
           <div>

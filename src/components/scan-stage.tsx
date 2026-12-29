@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "
 import { Camera, ChevronDown, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { AskDrawer } from "@/components/ask-drawer";
 import { PlaybookPanel } from "@/components/playbook-panel";
-import type { DetectedPin, LedLabel } from "@/lib/contracts/scan";
+import type { DetectedPin, LedLabel, ScanFocus } from "@/lib/contracts/scan";
 import { projectBoxToPin, type Dimensions } from "@/lib/pin-projection";
 import { getPlaybookSteps, isInternalBranch } from "@/lib/playbook";
 import { lookupPostCode, normalizePostCode } from "@/lib/post-codes";
@@ -157,8 +157,16 @@ export function ScanStage() {
     setScanning(true);
     setScanError(null);
 
+    const focus: ScanFocus | undefined =
+      activeBranch === "front_panel" ||
+      activeBranch === "cooling_airflow" ||
+      activeBranch === "storage_missing"
+        ? activeBranch
+        : undefined;
+
     const result = await runPhotoScan({
       mode: lastScan.mode,
+      focus,
       dataUrl: activePhotoDataUrl,
       mimeType: "image/jpeg",
       signal: controller.signal,
@@ -272,7 +280,27 @@ export function ScanStage() {
                 <span>Retake photo</span>
               </button>
             </div>
-          ) : null}
+          ) : (
+            <div className="lens-card mx-5 flex max-w-sm flex-col items-center gap-3 rounded-2xl p-5 text-center">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-[#f3f4f6]">
+                  Follow the safe checks directly — no photo needed
+                </p>
+                <p className="text-xs leading-relaxed text-[#aeb2bc]">
+                  Want help finding a part or using ? Ask? Take a quick photo inside your case
+                  anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCamera("inside_case")}
+                className="lens-btn-titanium lens-tactile inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Take inside-case photo</span>
+              </button>
+            </div>
+          )}
 
           {/* Sculpted chrome / LED pinpoint tappable pins (hidden when photo is missing) */}
           {activePhotoDataUrl &&

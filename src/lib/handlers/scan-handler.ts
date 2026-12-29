@@ -109,7 +109,7 @@ export async function handleScanPost(
         {
           role: "user",
           parts: [
-            { text: buildScanPrompt(parsedRequest.data.mode) },
+            { text: buildScanPrompt(parsedRequest.data.mode, parsedRequest.data.focus) },
             {
               inlineData: {
                 data: parsedRequest.data.imageBase64,

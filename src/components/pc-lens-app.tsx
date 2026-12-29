@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BeepDecoder } from "@/components/beep-decoder";
 import { CameraViewfinder } from "@/components/camera-viewfinder";
 import { HandoffCard } from "@/components/handoff-card";
 import { NoPowerInline } from "@/components/no-power-inline";
@@ -23,6 +24,7 @@ export function PcLensApp() {
       <div key={phase} className="lens-screen-enter flex flex-1 flex-col">
         {phase === "symptom_picker" && <SymptomPicker />}
         {phase === "no_power_inline" && <NoPowerInline />}
+        {phase === "beep_decoder" && <BeepDecoder />}
         {phase === "unsupported" && <UnsupportedNotice />}
         {phase === "camera" && <CameraViewfinder />}
         {phase === "scan_stage" && <ScanStage />}

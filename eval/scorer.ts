@@ -1,4 +1,12 @@
-export type TriageBucket = "no_display" | "debug_light" | "no_power" | "unsupported";
+export type TriageBucket =
+  | "no_display"
+  | "debug_light"
+  | "no_power"
+  | "beep_codes"
+  | "cooling_airflow"
+  | "storage_missing"
+  | "front_panel"
+  | "unsupported";
 export type SceneStatus = "ok" | "not_pc" | "unusable_blur_or_dark" | "incomplete_framing";
 export type Box2d = [number, number, number, number];
 

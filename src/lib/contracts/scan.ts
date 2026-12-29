@@ -5,6 +5,9 @@ export const MAX_SCAN_BODY_BYTES = Math.floor(1.5 * 1024 * 1024);
 export const ScanModeSchema = z.enum(["back_panel", "inside_case", "led_closeup"]);
 export type ScanMode = z.infer<typeof ScanModeSchema>;
 
+export const ScanFocusSchema = z.enum(["front_panel", "cooling_airflow", "storage_missing"]);
+export type ScanFocus = z.infer<typeof ScanFocusSchema>;
+
 export const SceneStatusSchema = z.enum([
   "ok",
   "not_pc",
@@ -91,6 +94,7 @@ export type ScanResult = z.infer<typeof ScanResultSchema>;
 
 export const ScanRequestSchema = z.object({
   mode: ScanModeSchema,
+  focus: ScanFocusSchema.optional(),
   imageBase64: z.string().min(1, "Image data is required."),
   mimeType: AllowedImageMimeTypeSchema,
 });

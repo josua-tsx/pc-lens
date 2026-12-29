@@ -1,5 +1,10 @@
 import { parseApiErrorMessage } from "@/lib/api-errors";
-import { ScanResultSchema, type ScanMode, type ScanResult } from "@/lib/contracts/scan";
+import {
+  ScanResultSchema,
+  type ScanFocus,
+  type ScanMode,
+  type ScanResult,
+} from "@/lib/contracts/scan";
 import { extractBase64FromDataUrl } from "@/lib/image-resize";
 
 export type ScanCallResult =
@@ -7,6 +12,7 @@ export type ScanCallResult =
 
 export async function runPhotoScan(params: {
   mode: ScanMode;
+  focus?: ScanFocus;
   dataUrl: string;
   mimeType?: "image/jpeg" | "image/png" | "image/webp";
   signal?: AbortSignal;
@@ -20,6 +26,7 @@ export async function runPhotoScan(params: {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         mode: params.mode,
+        ...(params.focus ? { focus: params.focus } : {}),
         imageBase64,
         mimeType,
       }),

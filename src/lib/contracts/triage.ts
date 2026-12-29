@@ -3,7 +3,16 @@ import { z } from "zod";
 export const MIN_SYMPTOM_LENGTH = 3;
 export const MAX_SYMPTOM_LENGTH = 280;
 
-export const TriageBucketSchema = z.enum(["no_display", "debug_light", "no_power", "unsupported"]);
+export const TriageBucketSchema = z.enum([
+  "no_display",
+  "debug_light",
+  "no_power",
+  "beep_codes",
+  "cooling_airflow",
+  "storage_missing",
+  "front_panel",
+  "unsupported",
+]);
 export type TriageBucket = z.infer<typeof TriageBucketSchema>;
 
 export const TriageRequestSchema = z.object({

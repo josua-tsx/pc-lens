@@ -29,6 +29,15 @@ export function getAskSuggestions(
   if (step.includes("cmos")) {
     return ["Where is the silver CMOS battery?", "How do I release the battery clip?"];
   }
+  if (step.includes("pwr_sw") || step.includes("power-button") || label.includes("f_panel")) {
+    return ["Where is the F_PANEL pin block?", "Which pins are for PWR_SW?"];
+  }
+  if (step.includes("cpu_fan") || step.includes("fan") || step.includes("airflow")) {
+    return ["Which way should my fans face?", "Where is the CPU_FAN plug?"];
+  }
+  if (step.includes("m.2") || step.includes("sata")) {
+    return ["Is my M.2 SSD pushed in all the way?", "Which SATA port should I try?"];
+  }
   if (kind === "display_cable" || kind === "motherboard_io") {
     return ["Which ports belong to my GPU?", "Is this cable in the motherboard?"];
   }

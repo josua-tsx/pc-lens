@@ -12,6 +12,7 @@ export const SESSION_STORAGE_KEY = "pc-lens-session-v1";
 export type SessionPhase =
   | "symptom_picker"
   | "no_power_inline"
+  | "beep_decoder"
   | "unsupported"
   | "camera"
   | "scan_stage"
@@ -21,7 +22,16 @@ export type SessionPhase =
 export type { ScanMode };
 
 export type ActiveBranch =
-  "no_power" | "back_panel_cable" | "CPU" | "DRAM" | "VGA" | "BOOT" | "general_no_led";
+  | "no_power"
+  | "back_panel_cable"
+  | "CPU"
+  | "DRAM"
+  | "VGA"
+  | "BOOT"
+  | "general_no_led"
+  | "front_panel"
+  | "cooling_airflow"
+  | "storage_missing";
 
 export type QuickPickBucket = Exclude<TriageBucket, "unsupported">;
 
@@ -48,6 +58,7 @@ export interface TriageState {
   currentStepIndex: number;
   completedCheckIds: string[];
   detectedPostCode: string | null;
+  detectedBeepPattern: string | null;
   askHistory: AskTurn[];
   isAskOpen: boolean;
   isAsking: boolean;
@@ -76,6 +87,7 @@ interface PersistedTriageSession {
   currentStepIndex: number;
   completedCheckIds: string[];
   detectedPostCode: string | null;
+  detectedBeepPattern: string | null;
   askHistory: AskTurn[];
 }
 
@@ -84,7 +96,12 @@ export interface TriageActions {
   applyTriageResult: (result: TriageResponse, text: string) => void;
   resolveNoPowerFixed: () => void;
   advanceNoPowerToBackPanel: () => void;
+  advanceNoPowerToFrontPanel: () => void;
   escalateNoPowerToHandoff: () => void;
+  applyBeepCodeSelection: (
+    patternId: string,
+    target: "DRAM" | "VGA" | "CPU" | "back_panel",
+  ) => void;
   returnToSymptomPicker: () => void;
   openCamera: (mode: ScanMode) => void;
   advanceBackPanelCableToInsideCase: () => void;
@@ -137,6 +154,7 @@ function createInitialState(hydrated = false): TriageState {
     currentStepIndex: 0,
     completedCheckIds: [],
     detectedPostCode: null,
+    detectedBeepPattern: null,
     askHistory: [],
     isAskOpen: false,
     isAsking: false,
@@ -183,6 +201,7 @@ function persistSession(state: TriageState): void {
     currentStepIndex: state.currentStepIndex,
     completedCheckIds: state.completedCheckIds,
     detectedPostCode: state.detectedPostCode,
+    detectedBeepPattern: state.detectedBeepPattern,
     askHistory: state.askHistory,
   };
 
@@ -233,6 +252,34 @@ function routeForBucket(
         symptomBucket: "no_power",
         scanMode: null,
         activeBranch: "no_power",
+      };
+    case "beep_codes":
+      return {
+        phase: "beep_decoder",
+        symptomBucket: "beep_codes",
+        scanMode: null,
+        activeBranch: null,
+      };
+    case "cooling_airflow":
+      return {
+        phase: "camera",
+        symptomBucket: "cooling_airflow",
+        scanMode: "inside_case",
+        activeBranch: "cooling_airflow",
+      };
+    case "storage_missing":
+      return {
+        phase: "camera",
+        symptomBucket: "storage_missing",
+        scanMode: "inside_case",
+        activeBranch: "storage_missing",
+      };
+    case "front_panel":
+      return {
+        phase: "camera",
+        symptomBucket: "front_panel",
+        scanMode: "inside_case",
+        activeBranch: "front_panel",
       };
     case "unsupported":
       return {
@@ -325,6 +372,48 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
         scanError: null,
         isScanning: false,
       }));
+    },
+
+    advanceNoPowerToFrontPanel: () => {
+      setAndPersist({
+        phase: "camera",
+        symptomBucket: "front_panel",
+        scanMode: "inside_case",
+        activeBranch: "front_panel",
+        safetyConfirmed: false,
+        currentStepIndex: 0,
+        scanError: null,
+        isScanning: false,
+      });
+    },
+
+    applyBeepCodeSelection: (patternId, target) => {
+      if (target === "back_panel") {
+        setAndPersist({
+          phase: "camera",
+          scanMode: "back_panel",
+          detectedBeepPattern: patternId,
+          activeBranch: null,
+          safetyConfirmed: false,
+          currentStepIndex: 0,
+          scanError: null,
+          isScanning: false,
+        });
+        return;
+      }
+
+      setAndPersist({
+        phase: "scan_stage",
+        scanMode: "inside_case",
+        detectedBeepPattern: patternId,
+        activeBranch: target,
+        lastScan: null,
+        selectedPinId: null,
+        safetyConfirmed: false,
+        currentStepIndex: 0,
+        scanError: null,
+        isScanning: false,
+      });
     },
 
     escalateNoPowerToHandoff: () => {
@@ -647,6 +736,7 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
             ? parsed.completedCheckIds.filter((item): item is string => typeof item === "string")
             : [],
           detectedPostCode: parsed.detectedPostCode ?? null,
+          detectedBeepPattern: parsed.detectedBeepPattern ?? null,
           askHistory: Array.isArray(parsed.askHistory)
             ? parsed.askHistory
                 .filter(

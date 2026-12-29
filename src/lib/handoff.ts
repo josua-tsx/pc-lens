@@ -1,3 +1,4 @@
+import { getBeepCodeById } from "@/lib/beep-codes";
 import type { ScanResult } from "@/lib/contracts/scan";
 import type { TriageBucket } from "@/lib/contracts/triage";
 import { getStepById } from "@/lib/playbook";
@@ -11,6 +12,7 @@ export interface HandoffInput {
   monitorCableConfirmed: boolean | null;
   lastScan: ScanResult | null;
   detectedPostCode: string | null;
+  detectedBeepPattern?: string | null;
   activeBranch: ActiveBranch | null;
   completedCheckIds: readonly string[];
 }
@@ -23,6 +25,14 @@ function formatBucketLabel(bucket: TriageBucket | null): string {
       return "Motherboard debug light glowing";
     case "no_power":
       return "No power (won't turn on)";
+    case "beep_codes":
+      return "Startup beep codes";
+    case "cooling_airflow":
+      return "Overheating or loud fans";
+    case "storage_missing":
+      return "Missing SSD / hard drive";
+    case "front_panel":
+      return "Front-panel power button unresponsive";
     case "unsupported":
       return "Out-of-scope symptom";
     default:
@@ -38,6 +48,12 @@ function formatBranchLabel(branch: ActiveBranch | null): string {
       return "Back-panel display cable";
     case "general_no_led":
       return "General safe checks (no legible debug LED)";
+    case "front_panel":
+      return "Front-panel power button wiring";
+    case "cooling_airflow":
+      return "Cooling, fan & airflow checks";
+    case "storage_missing":
+      return "SSD / drive detection checks";
     case "CPU":
     case "DRAM":
     case "VGA":
@@ -85,6 +101,7 @@ function formatBackPanelLine(
 function formatLedOrPostLine(
   lastScan: ScanResult | null,
   detectedPostCode: string | null,
+  detectedBeepPattern: string | null | undefined,
   activeBranch: ActiveBranch | null,
 ): string {
   const parts: string[] = [];
@@ -112,6 +129,13 @@ function formatLedOrPostLine(
     parts.push(info ? `2-digit POST code: ${code} (${info.title})` : `2-digit POST code: ${code}`);
   }
 
+  if (detectedBeepPattern) {
+    const beep = getBeepCodeById(detectedBeepPattern);
+    parts.push(
+      beep ? `Beep code: ${beep.label} (${beep.title})` : `Beep code: ${detectedBeepPattern}`,
+    );
+  }
+
   return parts.length > 0 ? parts.join("; ") : "None detected / not scanned";
 }
 
@@ -134,9 +158,10 @@ export function formatHandoffSummary(input: HandoffInput): string {
     `Symptom: ${symptomLine}`,
     `Branch: ${formatBranchLabel(input.activeBranch)}`,
     `Back panel: ${formatBackPanelLine(input.backPanelSummary, input.monitorCableConfirmed)}`,
-    `Debug LED / POST: ${formatLedOrPostLine(
+    `Debug LED / POST / Beep: ${formatLedOrPostLine(
       input.lastScan,
       input.detectedPostCode,
+      input.detectedBeepPattern,
       input.activeBranch,
     )}`,
     "Completed checks:",

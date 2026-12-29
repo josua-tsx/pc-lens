@@ -13,6 +13,7 @@ export function HandoffCard() {
   const monitorCableConfirmed = useTriageStore((state) => state.monitorCableConfirmed);
   const lastScan = useTriageStore((state) => state.lastScan);
   const detectedPostCode = useTriageStore((state) => state.detectedPostCode);
+  const detectedBeepPattern = useTriageStore((state) => state.detectedBeepPattern);
   const activeBranch = useTriageStore((state) => state.activeBranch);
   const completedCheckIds = useTriageStore((state) => state.completedCheckIds);
   const resetSession = useTriageStore((state) => state.resetSession);
@@ -28,6 +29,7 @@ export function HandoffCard() {
         monitorCableConfirmed,
         lastScan,
         detectedPostCode,
+        detectedBeepPattern,
         activeBranch,
         completedCheckIds,
       }),
@@ -38,6 +40,7 @@ export function HandoffCard() {
       monitorCableConfirmed,
       lastScan,
       detectedPostCode,
+      detectedBeepPattern,
       activeBranch,
       completedCheckIds,
     ],

@@ -1,5 +1,5 @@
 import { Type, type Schema } from "@google/genai";
-import type { ScanMode } from "@/lib/contracts/scan";
+import type { ScanFocus, ScanMode } from "@/lib/contracts/scan";
 import { DEFAULT_GEMINI_MODEL } from "@/lib/gemini";
 
 export const SCAN_MODEL = DEFAULT_GEMINI_MODEL;
@@ -115,7 +115,7 @@ Scene gating rules (STRICT):
 Safety & tone:
 - Keep summaries short (1 sentence), beginner-friendly, and free of destructive advice (never recommend flashing BIOS, removing the CPU, or opening the PSU).`;
 
-export function buildScanPrompt(mode: ScanMode): string {
+export function buildScanPrompt(mode: ScanMode, focus?: ScanFocus): string {
   switch (mode) {
     case "back_panel":
       return `Inspect this rear/back-panel photo of a desktop PC (mode: "back_panel").
@@ -126,15 +126,24 @@ Determine:
 - Pin visible display cables (priority 1 when plugged into motherboard while a discrete GPU exists), GPU ports, and motherboard I/O.
 - Set ledStatus, ledLabel, and postCode to null.`;
 
-    case "inside_case":
-      return `Inspect this inside-case motherboard photo of a powered-on desktop PC (mode: "inside_case").
+    case "inside_case": {
+      const focusInstruction =
+        focus === "front_panel"
+          ? `\n- Priority landmark focus ("front_panel"): prioritize pinning the bottom-right F_PANEL / JFP1 front-panel pin block (PWR_SW case power button connector) and the 24-pin ATX power connector if visible.`
+          : focus === "cooling_airflow"
+            ? `\n- Priority landmark focus ("cooling_airflow"): prioritize pinning CPU_FAN / AIO_PUMP headers, CPU cooler fan cables, and any visible stray cable near fan blades or blocked fan area.`
+            : focus === "storage_missing"
+              ? `\n- Priority landmark focus ("storage_missing"): prioritize pinning M.2 SSD slots, SATA motherboard ports, and visible SSD/drive power or data cables.`
+              : "";
+      return `Inspect this inside-case motherboard photo of a desktop PC (mode: "inside_case").
 Determine:
 - ledStatus: "legible" if a glowing debug LED (CPU, DRAM, VGA, BOOT) is visible AND its printed label is clearly readable; "glowing_illegible" if a debug light is glowing but glare/distance hides the text; "none_detected" if no debug LED appears lit.
 - ledLabel: "CPU", "DRAM", "VGA", or "BOOT" when ledStatus is "legible", otherwise null.
 - postCode: exact 2-character code if a 2-digit POST LED display is clearly legible (e.g., "55", "00", "d6"), otherwise null.
 - Pin the glowing debug LED and/or 2-digit POST code display with priority 1 on the primary clue.
-- When clearly visible in the shot, you may also add lower-priority (priority 2-4) "other_part" pins for key landmarks so the user can find them during checks: "24-pin ATX power", "8-pin CPU power", "GPU power connector", or "RAM slots".
+- When clearly visible in the shot, you may also add lower-priority (priority 2-4) "other_part" pins for key landmarks so the user can find them during checks: "24-pin ATX power", "8-pin CPU power", "GPU power connector", "RAM slots", "F_PANEL header", "CPU_FAN header", or "M.2 / SATA drive".${focusInstruction}
 - Set hasDiscreteGpu and displayCableLocation to null.`;
+    }
 
     case "led_closeup":
       return `Inspect this close-up photo of motherboard debug LEDs (mode: "led_closeup").

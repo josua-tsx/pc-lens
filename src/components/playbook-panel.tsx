@@ -15,8 +15,20 @@ function findMatchingLandmarkPin(stepId: string, pins: readonly DetectedPin[]): 
     pattern = /8.?pin|eps|cpu.*power/i;
   } else if (stepId === "gpu-power-and-seat") {
     pattern = /gpu|pcie|12vhpwr|graphics/i;
-  } else if (stepId === "boot-drive-cables") {
+  } else if (
+    stepId === "boot-drive-cables" ||
+    stepId === "m2-reseat" ||
+    stepId === "sata-port-swap"
+  ) {
     pattern = /m\.?2|sata|ssd|drive/i;
+  } else if (stepId === "front-panel-pwr-sw") {
+    pattern = /f_panel|jfp|front.?panel|pwr_sw/i;
+  } else if (
+    stepId === "cpu-fan-header" ||
+    stepId === "fan-obstruction-check" ||
+    stepId === "airflow-direction-check"
+  ) {
+    pattern = /cpu_fan|aio|fan|cooler/i;
   }
   if (!pattern) {
     return null;
@@ -53,7 +65,15 @@ export function PlaybookPanel() {
   const isLocked = activeStep.requiresPowerOff && !safetyConfirmed;
   const isLastStep = safeIndex === steps.length - 1;
   const branchLabel =
-    activeBranch === "general_no_led" ? "Safe checks" : `${activeBranch} light checks`;
+    activeBranch === "general_no_led"
+      ? "Safe checks"
+      : activeBranch === "front_panel"
+        ? "Front-panel power checks"
+        : activeBranch === "cooling_airflow"
+          ? "Cooling & fan checks"
+          : activeBranch === "storage_missing"
+            ? "SSD & drive checks"
+            : `${activeBranch} light checks`;
   const matchingPin =
     lastScan && lastScan.sceneStatus === "ok"
       ? findMatchingLandmarkPin(activeStep.id, lastScan.pins)

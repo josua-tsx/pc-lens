@@ -5,6 +5,7 @@ import { useTriageStore } from "@/store/triage-store";
 export function NoPowerInline() {
   const resolveNoPowerFixed = useTriageStore((state) => state.resolveNoPowerFixed);
   const advanceNoPowerToBackPanel = useTriageStore((state) => state.advanceNoPowerToBackPanel);
+  const advanceNoPowerToFrontPanel = useTriageStore((state) => state.advanceNoPowerToFrontPanel);
   const escalateNoPowerToHandoff = useTriageStore((state) => state.escalateNoPowerToHandoff);
   const resetSession = useTriageStore((state) => state.resetSession);
 
@@ -94,6 +95,13 @@ export function NoPowerInline() {
           className="lens-btn-titanium lens-tactile flex min-h-12 w-full items-center justify-center rounded-[13px] px-4 text-sm font-semibold"
         >
           Fans spin now, screen still black
+        </button>
+        <button
+          type="button"
+          onClick={advanceNoPowerToFrontPanel}
+          className="lens-btn-titanium lens-tactile flex min-h-11 w-full items-center justify-center rounded-[13px] px-4 text-[13.5px] font-medium"
+        >
+          Board lights glow, power button does nothing
         </button>
         <button
           type="button"

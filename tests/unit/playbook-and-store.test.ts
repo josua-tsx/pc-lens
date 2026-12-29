@@ -17,9 +17,21 @@ const ALL_BRANCHES: readonly ActiveBranch[] = [
   "VGA",
   "BOOT",
   "general_no_led",
+  "front_panel",
+  "cooling_airflow",
+  "storage_missing",
 ];
 
-const INTERNAL_BRANCHES: readonly ActiveBranch[] = ["CPU", "DRAM", "VGA", "BOOT", "general_no_led"];
+const INTERNAL_BRANCHES: readonly ActiveBranch[] = [
+  "CPU",
+  "DRAM",
+  "VGA",
+  "BOOT",
+  "general_no_led",
+  "front_panel",
+  "cooling_airflow",
+  "storage_missing",
+];
 
 const FORBIDDEN_PATTERNS: readonly RegExp[] = [
   /\bflash(?:ing)?\s+(?:the\s+)?bios\b/i,

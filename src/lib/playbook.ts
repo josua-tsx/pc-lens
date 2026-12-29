@@ -15,6 +15,9 @@ const INTERNAL_BRANCH_SET: ReadonlySet<ActiveBranch> = new Set<ActiveBranch>([
   "VGA",
   "BOOT",
   "general_no_led",
+  "front_panel",
+  "cooling_airflow",
+  "storage_missing",
 ]);
 
 export function isInternalBranch(branch: ActiveBranch | null): boolean {
@@ -136,6 +139,74 @@ const STEP_BACK_PANEL_MOVE_CABLE: PlaybookStep = Object.freeze({
   visualCue: "Lower horizontal row of HDMI / DisplayPort sockets across the expansion slots.",
 });
 
+const STEP_FRONT_PANEL_PWR_SW: PlaybookStep = Object.freeze({
+  id: "front-panel-pwr-sw",
+  title: "Check the case power-button plug (PWR_SW)",
+  requiresPowerOff: true,
+  instruction:
+    "Look at the bottom-right corner of the motherboard for the small F_PANEL (or JFP1) pin block. Make sure the thin PWR_SW plug (or unified front-panel connector) is pushed straight onto its pins and not hanging loose.",
+  whyItHelps:
+    "Even when the motherboard has power, the front case button won't turn the PC on if PWR_SW is loose or shifted off by one pin.",
+  visualCue: "Small cluster of labeled pins along the bottom-right edge of the motherboard.",
+});
+
+const STEP_CPU_FAN_HEADER: PlaybookStep = Object.freeze({
+  id: "cpu-fan-header",
+  title: "Check CPU_FAN & cooler power plugs",
+  requiresPowerOff: true,
+  instruction:
+    "Trace the thin cable coming from your CPU heatsink fan (or liquid cooler pump) and press its 3-pin or 4-pin plug firmly onto the CPU_FAN or AIO_PUMP header near the top of the motherboard.",
+  whyItHelps:
+    "Many PCs ramp fans loudly or shut off to protect the processor when the cooler fan or pump isn't plugged into the right header.",
+  visualCue: "Small 4-pin header labeled CPU_FAN near the top edge beside the RAM slots.",
+});
+
+const STEP_FAN_OBSTRUCTION: PlaybookStep = Object.freeze({
+  id: "fan-obstruction-check",
+  title: "Clear blocked fans & dust filters",
+  requiresPowerOff: true,
+  instruction:
+    "With power off, gently spin each case and cooler fan with a finger to confirm it rotates freely with no stray cable touching the blades. Slide out and wipe any dusty mesh filter on the front, top, or bottom.",
+  whyItHelps:
+    "A stuck fan blade or clogged dust filter traps heat fast and forces fans to spin loud.",
+  visualCue: "Each fan should spin smoothly without clicking against a wire or housing.",
+});
+
+const STEP_AIRFLOW_DIRECTION: PlaybookStep = Object.freeze({
+  id: "airflow-direction-check",
+  title: "Check fan airflow direction",
+  requiresPowerOff: true,
+  instruction:
+    "Verify front and bottom fans pull cool air in, while rear and top fans push warm air out. The open blade side is intake, and the plastic brace/hub-sticker side is exhaust.",
+  whyItHelps:
+    "Fans facing opposite directions trap hot air inside the case and cause thermal throttling or loud fan curves.",
+  visualCue:
+    "Small arrows molded on the side edge of each fan frame show spin and airflow direction.",
+});
+
+const STEP_M2_RESEAT: PlaybookStep = Object.freeze({
+  id: "m2-reseat",
+  title: "Reseat M.2 SSD firmly in its slot",
+  requiresPowerOff: true,
+  instruction:
+    "If you use an M.2 stick SSD, release the small tool-less latch or screw at the end, lift it slightly at an angle, push it straight back into the slot until the gold contacts disappear, and secure it flat.",
+  whyItHelps:
+    "A slightly tilted M.2 drive won't make full contact and will disappear from BIOS and Windows.",
+  visualCue:
+    "The stick lies completely flat and parallel to the motherboard with no visible gold edge.",
+});
+
+const STEP_SATA_PORT_SWAP: PlaybookStep = Object.freeze({
+  id: "sata-port-swap",
+  title: "Try a different SATA port",
+  requiresPowerOff: true,
+  instruction:
+    "If you use a 2.5-inch or 3.5-inch SATA drive, unplug its narrow data cable from the motherboard and move it to a neighboring SATA port (for example from port 1 to port 3).",
+  whyItHelps:
+    "Many motherboards automatically disable one SATA port when an M.2 SSD is installed in a shared slot.",
+  visualCue: "Row of flat L-shaped SATA ports along the lower-right edge of the motherboard.",
+});
+
 export const PLAYBOOK_BRANCHES: Readonly<Record<ActiveBranch, readonly PlaybookStep[]>> =
   Object.freeze({
     no_power: Object.freeze([STEP_NO_POWER_WALL, STEP_NO_POWER_PSU_SWITCH]),
@@ -172,6 +243,13 @@ export const PLAYBOOK_BRANCHES: Readonly<Record<ActiveBranch, readonly PlaybookS
       STEP_ATX_24PIN_POWER,
       STEP_CLEAR_CMOS,
     ]),
+    front_panel: Object.freeze([STEP_FRONT_PANEL_PWR_SW, STEP_ATX_24PIN_POWER, STEP_CLEAR_CMOS]),
+    cooling_airflow: Object.freeze([
+      STEP_CPU_FAN_HEADER,
+      STEP_FAN_OBSTRUCTION,
+      STEP_AIRFLOW_DIRECTION,
+    ]),
+    storage_missing: Object.freeze([STEP_BOOT_DRIVE_CABLES, STEP_M2_RESEAT, STEP_SATA_PORT_SWAP]),
   });
 
 const STEP_LOOKUP: ReadonlyMap<string, PlaybookStep> = (() => {
