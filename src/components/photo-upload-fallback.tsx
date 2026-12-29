@@ -7,7 +7,17 @@ import { ImageFormatError, resizeImageFile } from "@/lib/image-resize";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
 
-export function PhotoUploadFallback() {
+interface PhotoUploadFallbackProps {
+  fallbackNotice?: string | null;
+  initialFormatError?: string | null;
+  onRetryCamera?: () => void;
+}
+
+export function PhotoUploadFallback({
+  fallbackNotice = null,
+  initialFormatError = null,
+  onRetryCamera,
+}: PhotoUploadFallbackProps = {}) {
   const scanMode = useTriageStore((state) => state.scanMode) ?? "back_panel";
   const activePhotoDataUrl = useTriageStore((state) => state.activePhotoDataUrl);
   const isScanning = useTriageStore((state) => state.isScanning);
@@ -18,7 +28,7 @@ export function PhotoUploadFallback() {
   const applyScanResult = useTriageStore((state) => state.applyScanResult);
   const resetSession = useTriageStore((state) => state.resetSession);
 
-  const [formatError, setFormatError] = useState<string | null>(null);
+  const [formatError, setFormatError] = useState<string | null>(initialFormatError);
   const abortControllerRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -37,8 +47,8 @@ export function PhotoUploadFallback() {
 
   async function scanDataUrl(dataUrl: string) {
     const controller = startNewController();
-    setScanning(true);
     setScanError(null);
+    setScanning(true);
 
     const result = await runPhotoScan({
       mode: scanMode,
@@ -102,6 +112,15 @@ export function PhotoUploadFallback() {
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{modeHeading}</h1>
             <p className="text-sm leading-relaxed text-zinc-400">{modeHint}</p>
+            {fallbackNotice && (
+              <p
+                role="status"
+                className="flex items-start gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs leading-relaxed text-zinc-300"
+              >
+                <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+                <span>{fallbackNotice}</span>
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -206,6 +225,18 @@ export function PhotoUploadFallback() {
         </button>
 
         <SamplePcPicker onBeforeRun={startNewController} subtle />
+
+        {onRetryCamera && (
+          <button
+            type="button"
+            disabled={isScanning}
+            onClick={onRetryCamera}
+            className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-medium text-zinc-400 transition hover:text-zinc-200 disabled:opacity-50"
+          >
+            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Try camera again</span>
+          </button>
+        )}
       </div>
     </section>
   );

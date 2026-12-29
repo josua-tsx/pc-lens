@@ -85,6 +85,7 @@ test.describe("Slice 2 — Scan stage, samples, upload & pin interactions", () =
 
     await page.goto("/");
     await page.getByRole("button", { name: /Fans spin, screen is black/i }).click();
+    await expect(page.getByRole("button", { name: /Upload photo/i })).toBeVisible();
 
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles({
@@ -138,6 +139,7 @@ test.describe("Slice 2 — Scan stage, samples, upload & pin interactions", () =
 
     await page.goto("/");
     await page.getByRole("button", { name: /Fans spin, screen is black/i }).click();
+    await expect(page.getByRole("button", { name: /Upload photo/i })).toBeVisible();
     await page.locator('input[type="file"]').setInputFiles({
       name: "igpu.jpg",
       mimeType: "image/jpeg",
@@ -253,6 +255,7 @@ test.describe("Slice 2 — Scan stage, samples, upload & pin interactions", () =
 
     await page.goto("/");
     await page.getByRole("button", { name: /Glowing light on motherboard/i }).click();
+    await expect(page.getByRole("button", { name: /Upload photo/i })).toBeVisible();
     await page.locator('input[type="file"]').setInputFiles({
       name: "inside.jpg",
       mimeType: "image/jpeg",
