@@ -195,54 +195,30 @@ export function SymptomPicker() {
           <span className="hidden sm:inline">No login required</span>
         </span>
       </header>
-      <div className="lens-chrome-rule mb-6 lg:mb-10" aria-hidden="true" />
+      <div className="lens-chrome-rule mb-6 lg:mb-8" aria-hidden="true" />
 
-      <div className="flex flex-1 flex-col justify-between gap-8 lg:grid lg:grid-cols-[480px_minmax(0,1fr)] lg:items-center lg:gap-14">
-        <div className="flex flex-col gap-6">
+      <div className="grid flex-1 grid-cols-1 content-start gap-7 lg:grid-cols-[440px_minmax(0,1fr)] lg:grid-rows-[auto_auto] lg:content-center lg:items-center lg:gap-x-14 lg:gap-y-4">
+        {/* Left column: calm, airy primary triage flow */}
+        <div className="flex flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="space-y-3">
             <h1 className="text-[29px] leading-[1.1] font-semibold tracking-[-0.032em] text-[#f3f4f6] lg:text-[42px] lg:leading-[1.08]">
               What is your PC doing right now?
             </h1>
-            <p className="max-w-[440px] text-sm leading-relaxed text-[#aeb2bc] lg:text-[15px]">
-              No tech jargon needed. Pick what you see or hear below and we&apos;ll walk you through
-              one safe, reversible check at a time.
+            <p className="max-w-[420px] text-sm leading-relaxed text-[#aeb2bc] lg:text-[15px]">
+              Pick what you see or hear. We&apos;ll highlight the part on your photo and walk you
+              through one safe fix at a time.
             </p>
           </div>
 
-          {/* 3-step dumbproof "How it works" strip */}
-          <ol
-            aria-label="How PC Lens works"
-            className="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-[#0a0b0e] p-2.5 text-[11.5px]"
-          >
-            <li className="flex items-center gap-1.5 text-[#aeb2bc]">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/[0.09] text-[10px] font-semibold text-[#f3f4f6] tabular-nums">
-                1
-              </span>
-              <span className="truncate font-medium">Pick issue</span>
-            </li>
-            <li className="flex items-center gap-1.5 text-[#aeb2bc]">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/[0.09] text-[10px] font-semibold text-[#f3f4f6] tabular-nums">
-                2
-              </span>
-              <span className="truncate font-medium">Snap photo</span>
-            </li>
-            <li className="flex items-center gap-1.5 text-[#aeb2bc]">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/[0.09] text-[10px] font-semibold text-[#f3f4f6] tabular-nums">
-                3
-              </span>
-              <span className="truncate font-medium">1 safe fix</span>
-            </li>
-          </ol>
-
-          <div className="lens-stagger space-y-2.5" role="group" aria-label="Quick symptom options">
+          <div className="lens-stagger space-y-2" role="group" aria-label="Quick symptom options">
             {QUICK_PICKS.map((option) => (
               <button
                 key={option.bucket}
                 type="button"
                 onClick={() => selectQuickPick(option.bucket)}
-                className="lens-card lens-tactile group flex w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="lens-card lens-tactile group flex w-full items-center gap-3.5 rounded-2xl px-4 py-3 text-left hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[11px] border border-white/[0.09] bg-[#0a0b0e] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
+                <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[11px] border border-white/[0.09] bg-[#0a0b0e] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
                   <SymptomGlyph bucket={option.bucket} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -260,36 +236,26 @@ export function SymptomPicker() {
             ))}
           </div>
 
-          <div className="space-y-2.5">
-            <p className="text-[12.5px] font-medium text-[#8f94a0]">More hardware problems</p>
-            <div
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-              role="group"
-              aria-label="More hardware problems"
-            >
-              {MORE_PROBLEMS.map((option) => (
-                <button
-                  key={option.bucket}
-                  type="button"
-                  onClick={() => selectQuickPick(option.bucket)}
-                  className="lens-card lens-tactile flex flex-col items-start gap-1 rounded-[14px] px-3 py-3 text-left hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <span className="text-[13px] leading-snug font-semibold text-[#f3f4f6]">
-                    {option.title}
-                  </span>
-                  <span className="text-[11.5px] leading-snug text-[#8f94a0]">
-                    {option.subtitle}
-                  </span>
-                </button>
-              ))}
-            </div>
+          <div
+            className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs"
+            role="group"
+            aria-label="More hardware problems"
+          >
+            <span className="text-[#6e7380]">Other issues:</span>
+            {MORE_PROBLEMS.map((option) => (
+              <button
+                key={option.bucket}
+                type="button"
+                onClick={() => selectQuickPick(option.bucket)}
+                className="py-1 text-xs font-medium text-[#aeb2bc] underline-offset-4 transition-colors hover:text-[#f3f4f6] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {option.title}
+              </button>
+            ))}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-            <label
-              htmlFor="symptom-input"
-              className="block text-[12.5px] font-medium text-[#aeb2bc]"
-            >
+            <label htmlFor="symptom-input" className="sr-only">
               Or describe it in one line
             </label>
             <div className="flex items-center gap-1.5 rounded-[14px] border border-white/[0.16] bg-[#0a0b0e] p-1.5 pl-3.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)] transition duration-200 focus-within:border-white/30">
@@ -345,21 +311,13 @@ export function SymptomPicker() {
                 {errorMessage}
               </p>
             )}
-
-            <div className="space-y-2 pt-2">
-              <div className="lens-chrome-rule mb-3" aria-hidden="true" />
-              <p className="text-center text-xs text-[#8f94a0]">
-                New here? Test with a real sample PC photo first.
-              </p>
-              <SamplePcPicker subtle />
-            </div>
           </form>
         </div>
 
         {/* Desktop Optical Preview Stage (purely illustrative, aria-hidden) */}
         <div
           aria-hidden="true"
-          className="relative hidden aspect-[4/3.5] overflow-hidden rounded-[20px] border border-white/[0.13] bg-[#030304] shadow-[0_40px_90px_-28px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.16)] lg:block"
+          className="relative hidden aspect-[16/10.5] overflow-hidden rounded-[20px] border border-white/[0.13] bg-[#030304] shadow-[0_40px_90px_-28px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.16)] lg:col-start-2 lg:row-start-1 lg:block"
         >
           <Image
             src="/samples/sample-cable-mobo.jpg"
@@ -373,8 +331,8 @@ export function SymptomPicker() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#040406]/95 via-[#040406]/45 to-transparent" />
 
           {/* Corner framing marks */}
-          <span className="pointer-events-none absolute top-14 left-7 h-5 w-5 rounded-tl-[5px] border-t-[1.5px] border-l-[1.5px] border-white/60" />
-          <span className="pointer-events-none absolute top-14 right-7 h-5 w-5 rounded-tr-[5px] border-t-[1.5px] border-r-[1.5px] border-white/60" />
+          <span className="pointer-events-none absolute top-12 left-7 h-5 w-5 rounded-tl-[5px] border-t-[1.5px] border-l-[1.5px] border-white/60" />
+          <span className="pointer-events-none absolute top-12 right-7 h-5 w-5 rounded-tr-[5px] border-t-[1.5px] border-r-[1.5px] border-white/60" />
           <span className="pointer-events-none absolute bottom-24 left-7 h-5 w-5 rounded-bl-[5px] border-b-[1.5px] border-l-[1.5px] border-white/60" />
           <span className="pointer-events-none absolute right-7 bottom-24 h-5 w-5 rounded-br-[5px] border-r-[1.5px] border-b-[1.5px] border-white/60" />
 
@@ -411,6 +369,27 @@ export function SymptomPicker() {
               </p>
             </div>
             <span className="shrink-0 text-xs text-[#8f94a0] tabular-nums">2 pins</span>
+          </div>
+        </div>
+
+        {/* Shared utility footer: quiet 3-step caption + single SamplePcPicker */}
+        <div className="flex flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          <ol
+            aria-label="How PC Lens works"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#8f94a0] lg:justify-start"
+          >
+            <li>1. Pick issue</li>
+            <li aria-hidden="true" className="text-[#6e7380]">
+              ·
+            </li>
+            <li>2. Snap photo</li>
+            <li aria-hidden="true" className="text-[#6e7380]">
+              ·
+            </li>
+            <li>3. One safe fix</li>
+          </ol>
+          <div className="lg:w-44 lg:shrink-0">
+            <SamplePcPicker subtle />
           </div>
         </div>
       </div>
