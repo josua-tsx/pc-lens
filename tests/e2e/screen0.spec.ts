@@ -112,6 +112,8 @@ test.describe("Screen 0 triage flows", () => {
       });
 
       await page.goto("/");
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload();
       await page.getByPlaceholder(/Or describe what's happening/i).fill(item.text);
       await page.getByRole("button", { name: /Check symptom/i }).click();
       await expect(page.getByText(item.expectedText)).toBeVisible();

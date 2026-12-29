@@ -12,8 +12,10 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
+import { PlaybookPanel } from "@/components/playbook-panel";
 import type { DetectedPin, LedLabel } from "@/lib/contracts/scan";
 import { projectBoxToPin, type Dimensions } from "@/lib/pin-projection";
+import { isInternalBranch } from "@/lib/playbook";
 import { runPhotoScan } from "@/lib/scan-client";
 import { useTriageStore } from "@/store/triage-store";
 
@@ -37,6 +39,7 @@ function pinColorClass(kind: DetectedPin["kind"], isSelected: boolean): string {
 
 export function ScanStage() {
   const activePhotoDataUrl = useTriageStore((state) => state.activePhotoDataUrl);
+  const photoMissingOnReload = useTriageStore((state) => state.photoMissingOnReload);
   const lastScan = useTriageStore((state) => state.lastScan);
   const selectedPinId = useTriageStore((state) => state.selectedPinId);
   const monitorCableConfirmed = useTriageStore((state) => state.monitorCableConfirmed);
@@ -125,24 +128,30 @@ export function ScanStage() {
     }
   }
 
-  if (!lastScan) {
+  if (!lastScan && !isInternalBranch(activeBranch)) {
     return null;
   }
 
-  const isBackPanel = lastScan.mode === "back_panel";
+  const effectiveMode = lastScan?.mode ?? "inside_case";
+  const isBackPanel = effectiveMode === "back_panel";
   const isBackPanelCableSuspect =
-    lastScan.sceneStatus === "ok" &&
+    lastScan?.sceneStatus === "ok" &&
     isBackPanel &&
     lastScan.hasDiscreteGpu === true &&
     lastScan.displayCableLocation === "motherboard";
+  const showPlaybook =
+    isInternalBranch(activeBranch) && (!lastScan || lastScan.sceneStatus === "ok");
 
   return (
-    <section className="relative flex min-h-dvh flex-1 flex-col bg-zinc-950">
+    <section
+      data-photo-missing={photoMissingOnReload ? "true" : "false"}
+      className="relative flex min-h-dvh flex-1 flex-col bg-zinc-950"
+    >
       {/* Top floating bar */}
       <header className="flex items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"
-          onClick={() => openCamera(lastScan.mode)}
+          onClick={() => openCamera(effectiveMode)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 text-xs font-medium text-zinc-200 transition hover:border-zinc-600"
         >
           <Camera className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
@@ -152,7 +161,7 @@ export function ScanStage() {
         <span className="rounded-full border border-zinc-800 bg-zinc-900/90 px-3 py-1 text-[11px] font-medium text-zinc-300">
           {isBackPanel
             ? "Back of PC"
-            : lastScan.mode === "led_closeup"
+            : effectiveMode === "led_closeup"
               ? "LED close-up"
               : "Inside case"}
         </span>
@@ -171,52 +180,76 @@ export function ScanStage() {
       {/* Frozen Photo Stage */}
       <div
         ref={stageRef}
-        className="relative flex min-h-[280px] flex-1 items-center justify-center overflow-hidden bg-black"
+        className="relative flex min-h-[240px] flex-1 items-center justify-center overflow-hidden bg-black"
       >
-        {activePhotoDataUrl && (
-          <>
-            <img
-              src={activePhotoDataUrl}
-              alt="Captured PC photo"
-              onLoad={(event) => {
-                const img = event.currentTarget;
-                setNaturalSize({
-                  width: img.naturalWidth,
-                  height: img.naturalHeight,
-                });
-              }}
-              className="max-h-[58dvh] w-full object-contain select-none"
-            />
-          </>
-        )}
-
-        {/* Glowing circular tappable pins (no overlapping bounding-box rectangles) */}
-        {pins.map((pin) => {
-          const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
-          const isSelected = selectedPin?.id === pin.id;
-          return (
+        {activePhotoDataUrl ? (
+          <img
+            src={activePhotoDataUrl}
+            alt="Captured PC photo"
+            onLoad={(event) => {
+              const img = event.currentTarget;
+              setNaturalSize({
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+              });
+            }}
+            className="max-h-[58dvh] w-full object-contain select-none"
+          />
+        ) : photoMissingOnReload ? (
+          <div
+            role="status"
+            data-testid="photo-missing-banner"
+            className="mx-5 flex flex-col items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-950/25 p-5 text-center"
+          >
+            <AlertCircle className="h-6 w-6 text-amber-400" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-amber-100">
+                Your saved photo was cleared by the browser
+              </p>
+              <p className="text-xs leading-relaxed text-zinc-300">
+                Your active step and checklist are still safe below. Retake a photo if you want to
+                re-scan or use Ask later.
+              </p>
+            </div>
             <button
-              key={pin.id}
               type="button"
-              onClick={() => {
-                selectPin(pin.id);
-                setSheetExpanded(true);
-              }}
-              aria-label={`Pin: ${pin.label}`}
-              aria-pressed={isSelected}
-              style={{
-                left: `${projected.leftPct}%`,
-                top: `${projected.topPct}%`,
-              }}
-              className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${pinColorClass(
-                pin.kind,
-                isSelected,
-              )}`}
+              onClick={() => openCamera(effectiveMode)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-300"
             >
-              <span>{pin.priority}</span>
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Retake photo</span>
             </button>
-          );
-        })}
+          </div>
+        ) : null}
+
+        {/* Glowing circular tappable pins (hidden when photo is missing) */}
+        {activePhotoDataUrl &&
+          pins.map((pin) => {
+            const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
+            const isSelected = selectedPin?.id === pin.id;
+            return (
+              <button
+                key={pin.id}
+                type="button"
+                onClick={() => {
+                  selectPin(pin.id);
+                  setSheetExpanded(true);
+                }}
+                aria-label={`Pin: ${pin.label}`}
+                aria-pressed={isSelected}
+                style={{
+                  left: `${projected.leftPct}%`,
+                  top: `${projected.topPct}%`,
+                }}
+                className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${pinColorClass(
+                  pin.kind,
+                  isSelected,
+                )}`}
+              >
+                <span>{pin.priority}</span>
+              </button>
+            );
+          })}
 
         {isScanning && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-950/75 text-zinc-100">
@@ -264,7 +297,7 @@ export function ScanStage() {
         {sheetExpanded && (
           <div className="space-y-4">
             {/* Non-ok sceneStatus: calm retake guidance with zero pins */}
-            {lastScan.sceneStatus !== "ok" && (
+            {lastScan && lastScan.sceneStatus !== "ok" && (
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <AlertCircle
@@ -292,7 +325,7 @@ export function ScanStage() {
             )}
 
             {/* Selected pin header */}
-            {lastScan.sceneStatus === "ok" && selectedPin && (
+            {lastScan?.sceneStatus === "ok" && selectedPin && (
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-base font-semibold text-zinc-50">{selectedPin.label}</h2>
@@ -361,7 +394,7 @@ export function ScanStage() {
             )}
 
             {isBackPanel &&
-              lastScan.sceneStatus === "ok" &&
+              lastScan?.sceneStatus === "ok" &&
               isBackPanelCableSuspect &&
               monitorCableConfirmed === false && (
                 <div className="space-y-2.5">
@@ -385,7 +418,7 @@ export function ScanStage() {
               )}
 
             {/* Back-panel: unclear cable or already in GPU or iGPU-only */}
-            {isBackPanel && lastScan.sceneStatus === "ok" && !isBackPanelCableSuspect && (
+            {isBackPanel && lastScan?.sceneStatus === "ok" && !isBackPanelCableSuspect && (
               <div className="space-y-2.5">
                 {lastScan.displayCableLocation === "unclear" && (
                   <button
@@ -414,25 +447,19 @@ export function ScanStage() {
               </div>
             )}
 
-            {/* Inside-case / close-up: legible LED */}
+            {/* Inside-case / close-up: legible LED badge */}
             {!isBackPanel &&
-              lastScan.sceneStatus === "ok" &&
+              lastScan?.sceneStatus === "ok" &&
               lastScan.ledStatus === "legible" &&
               lastScan.ledLabel && (
-                <div className="space-y-2 rounded-2xl border border-amber-500/30 bg-amber-950/30 p-3.5">
-                  <p className="text-sm font-medium text-amber-100">
-                    Detected <span className="font-bold">{lastScan.ledLabel}</span> debug light
-                  </p>
-                  <p className="text-xs text-amber-200/80">
-                    Active branch set to {activeBranch ?? lastScan.ledLabel}. The power-off safety
-                    gate &amp; step-by-step checks arrive in Slice 4.
-                  </p>
+                <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-3 py-2 text-xs font-medium text-amber-100">
+                  Detected <span className="font-bold">{lastScan.ledLabel}</span> debug light
                 </div>
               )}
 
             {/* Inside-case / close-up: glowing_illegible */}
             {!isBackPanel &&
-              lastScan.sceneStatus === "ok" &&
+              lastScan?.sceneStatus === "ok" &&
               lastScan.ledStatus === "glowing_illegible" && (
                 <div className="space-y-3">
                   <button
@@ -480,8 +507,9 @@ export function ScanStage() {
 
             {/* Inside-case / close-up: none_detected */}
             {!isBackPanel &&
-              lastScan.sceneStatus === "ok" &&
-              lastScan.ledStatus === "none_detected" && (
+              lastScan?.sceneStatus === "ok" &&
+              lastScan.ledStatus === "none_detected" &&
+              activeBranch !== "general_no_led" && (
                 <div className="space-y-3">
                   <div className="space-y-1 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3.5">
                     <p className="text-sm font-medium text-zinc-100">
@@ -512,6 +540,9 @@ export function ScanStage() {
                   </button>
                 </div>
               )}
+
+            {/* Inline Power-Off Safety Gate + 1-Step Deterministic Playbook */}
+            {showPlaybook && <PlaybookPanel />}
           </div>
         )}
       </div>

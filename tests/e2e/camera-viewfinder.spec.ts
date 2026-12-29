@@ -216,6 +216,8 @@ test.describe("Slice 3 — Live camera viewfinder", () => {
     ]) {
       await page.setViewportSize(viewport);
       await page.goto("/");
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload();
       await page.getByRole("button", { name: /Fans spin, screen is black/i }).click();
       await expect(page.getByTestId("framing-brackets")).toBeVisible();
       await expect(page.getByRole("button", { name: /^Scan$/i })).toBeVisible();
