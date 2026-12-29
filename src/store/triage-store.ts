@@ -1,5 +1,11 @@
-import { create, type StoreApi } from "zustand";
+import { create, type StateCreator, type StoreApi } from "zustand";
 import { createStore } from "zustand/vanilla";
+import type {
+  DisplayCableLocation,
+  LedLabel,
+  ScanMode,
+  ScanResult,
+} from "@/lib/contracts/scan";
 import type { TriageBucket, TriageResponse } from "@/lib/contracts/triage";
 
 export type SessionPhase =
@@ -11,7 +17,7 @@ export type SessionPhase =
   | "resolved"
   | "handoff";
 
-export type ScanMode = "back_panel" | "inside_case" | "led_closeup";
+export type { ScanMode };
 
 export type ActiveBranch =
   | "no_power"
@@ -24,6 +30,11 @@ export type ActiveBranch =
 
 export type QuickPickBucket = Exclude<TriageBucket, "unsupported">;
 
+export interface BackPanelSummary {
+  hasDiscreteGpu: boolean | null;
+  displayCableLocation: DisplayCableLocation | null;
+}
+
 export interface TriageState {
   id: string;
   phase: SessionPhase;
@@ -32,6 +43,14 @@ export interface TriageState {
   unsupportedReason: string | null;
   scanMode: ScanMode | null;
   activeBranch: ActiveBranch | null;
+  activePhotoDataUrl: string | null;
+  lastScan: ScanResult | null;
+  backPanelSummary: BackPanelSummary | null;
+  selectedPinId: string | null;
+  monitorCableConfirmed: boolean | null;
+  detectedPostCode: string | null;
+  scanError: string | null;
+  isScanning: boolean;
 }
 
 export interface TriageActions {
@@ -41,6 +60,17 @@ export interface TriageActions {
   advanceNoPowerToBackPanel: () => void;
   escalateNoPowerToHandoff: () => void;
   returnToSymptomPicker: () => void;
+  openCamera: (mode: ScanMode) => void;
+  setActivePhoto: (dataUrl: string) => void;
+  setScanning: (isScanning: boolean) => void;
+  setScanError: (message: string | null) => void;
+  applyScanResult: (result: ScanResult) => void;
+  selectPin: (pinId: string | null) => void;
+  confirmMonitorCable: (confirmed: boolean) => void;
+  selectManualLedLabel: (label: LedLabel | "general_no_led") => void;
+  continueWithSafeChecks: () => void;
+  markResolved: () => void;
+  escalateToHandoff: () => void;
   resetSession: () => void;
 }
 
@@ -62,13 +92,20 @@ function createInitialState(): TriageState {
     unsupportedReason: null,
     scanMode: null,
     activeBranch: null,
+    activePhotoDataUrl: null,
+    lastScan: null,
+    backPanelSummary: null,
+    selectedPinId: null,
+    monitorCableConfirmed: null,
+    detectedPostCode: null,
+    scanError: null,
+    isScanning: false,
   };
 }
 
-function routeForBucket(bucket: TriageBucket): Pick<
-  TriageState,
-  "phase" | "symptomBucket" | "scanMode" | "activeBranch"
-> {
+function routeForBucket(
+  bucket: TriageBucket,
+): Pick<TriageState, "phase" | "symptomBucket" | "scanMode" | "activeBranch"> {
   switch (bucket) {
     case "no_display":
       return {
@@ -101,62 +138,23 @@ function routeForBucket(bucket: TriageBucket): Pick<
   }
 }
 
-export function createTriageStore(): StoreApi<TriageStore> {
-  return createStore<TriageStore>((set) => ({
-    ...createInitialState(),
-    selectQuickPick: (bucket) => {
-      set({
-        ...routeForBucket(bucket),
-        symptomText: null,
-        unsupportedReason: null,
-      });
-    },
-    applyTriageResult: (result, text) => {
-      set({
-        ...routeForBucket(result.bucket),
-        symptomText: text.trim(),
-        unsupportedReason: result.bucket === "unsupported" ? result.reason : null,
-      });
-    },
-    resolveNoPowerFixed: () => {
-      set({
-        phase: "resolved",
-        activeBranch: "no_power",
-      });
-    },
-    advanceNoPowerToBackPanel: () => {
-      set({
-        phase: "camera",
-        symptomBucket: "no_display",
-        scanMode: "back_panel",
-        activeBranch: null,
-      });
-    },
-    escalateNoPowerToHandoff: () => {
-      set({
-        phase: "handoff",
-        activeBranch: "no_power",
-      });
-    },
-    returnToSymptomPicker: () => {
-      set({
-        phase: "symptom_picker",
-        unsupportedReason: null,
-      });
-    },
-    resetSession: () => {
-      set(createInitialState());
-    },
-  }));
+function pickPrimaryPinId(result: ScanResult): string | null {
+  if (result.sceneStatus !== "ok" || result.pins.length === 0) {
+    return null;
+  }
+  const sorted = [...result.pins].sort((a, b) => a.priority - b.priority);
+  return sorted[0]?.id ?? null;
 }
 
-export const useTriageStore = create<TriageStore>((set) => ({
+const triageStateCreator: StateCreator<TriageStore> = (set) => ({
   ...createInitialState(),
   selectQuickPick: (bucket) => {
     set({
       ...routeForBucket(bucket),
       symptomText: null,
       unsupportedReason: null,
+      scanError: null,
+      isScanning: false,
     });
   },
   applyTriageResult: (result, text) => {
@@ -164,6 +162,8 @@ export const useTriageStore = create<TriageStore>((set) => ({
       ...routeForBucket(result.bucket),
       symptomText: text.trim(),
       unsupportedReason: result.bucket === "unsupported" ? result.reason : null,
+      scanError: null,
+      isScanning: false,
     });
   },
   resolveNoPowerFixed: () => {
@@ -178,6 +178,8 @@ export const useTriageStore = create<TriageStore>((set) => ({
       symptomBucket: "no_display",
       scanMode: "back_panel",
       activeBranch: null,
+      scanError: null,
+      isScanning: false,
     });
   },
   escalateNoPowerToHandoff: () => {
@@ -190,9 +192,100 @@ export const useTriageStore = create<TriageStore>((set) => ({
     set({
       phase: "symptom_picker",
       unsupportedReason: null,
+      scanError: null,
+      isScanning: false,
     });
+  },
+  openCamera: (mode) => {
+    set({
+      phase: "camera",
+      scanMode: mode,
+      scanError: null,
+      isScanning: false,
+      lastScan: null,
+      selectedPinId: null,
+      monitorCableConfirmed: null,
+    });
+  },
+  setActivePhoto: (dataUrl) => {
+    set({
+      activePhotoDataUrl: dataUrl,
+      scanError: null,
+    });
+  },
+  setScanning: (isScanning) => {
+    set({ isScanning });
+  },
+  setScanError: (message) => {
+    set({ scanError: message, isScanning: false });
+  },
+  applyScanResult: (result) => {
+    set((state) => {
+      const nextBackPanelSummary =
+        result.mode === "back_panel" && result.sceneStatus === "ok"
+          ? {
+              hasDiscreteGpu: result.hasDiscreteGpu,
+              displayCableLocation: result.displayCableLocation,
+            }
+          : state.backPanelSummary;
+
+      let nextActiveBranch = state.activeBranch;
+      if (
+        (result.mode === "inside_case" || result.mode === "led_closeup") &&
+        result.sceneStatus === "ok" &&
+        result.ledStatus === "legible" &&
+        result.ledLabel
+      ) {
+        nextActiveBranch = result.ledLabel;
+      }
+
+      const nextPostCode =
+        result.postCode && result.postCode.trim().length > 0
+          ? result.postCode.trim()
+          : state.detectedPostCode;
+
+      return {
+        phase: "scan_stage",
+        scanMode: result.mode,
+        lastScan: result,
+        backPanelSummary: nextBackPanelSummary,
+        selectedPinId: pickPrimaryPinId(result),
+        monitorCableConfirmed: null,
+        activeBranch: nextActiveBranch,
+        detectedPostCode: nextPostCode,
+        scanError: null,
+        isScanning: false,
+      };
+    });
+  },
+  selectPin: (pinId) => {
+    set({ selectedPinId: pinId });
+  },
+  confirmMonitorCable: (confirmed) => {
+    set((state) => ({
+      monitorCableConfirmed: confirmed,
+      activeBranch: confirmed ? "back_panel_cable" : state.activeBranch,
+    }));
+  },
+  selectManualLedLabel: (label) => {
+    set({ activeBranch: label });
+  },
+  continueWithSafeChecks: () => {
+    set({ activeBranch: "general_no_led" });
+  },
+  markResolved: () => {
+    set({ phase: "resolved" });
+  },
+  escalateToHandoff: () => {
+    set({ phase: "handoff" });
   },
   resetSession: () => {
     set(createInitialState());
   },
-}));
+});
+
+export function createTriageStore(): StoreApi<TriageStore> {
+  return createStore<TriageStore>(triageStateCreator);
+}
+
+export const useTriageStore = create<TriageStore>(triageStateCreator);

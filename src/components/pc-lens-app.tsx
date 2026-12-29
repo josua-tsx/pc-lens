@@ -1,11 +1,9 @@
 "use client";
 
 import { NoPowerInline } from "@/components/no-power-inline";
-import {
-  CameraPlaceholder,
-  HandoffPlaceholder,
-  ResolvedPlaceholder,
-} from "@/components/phase-placeholders";
+import { HandoffPlaceholder, ResolvedPlaceholder } from "@/components/phase-placeholders";
+import { PhotoUploadFallback } from "@/components/photo-upload-fallback";
+import { ScanStage } from "@/components/scan-stage";
 import { SymptomPicker } from "@/components/symptom-picker";
 import { UnsupportedNotice } from "@/components/unsupported-notice";
 import { useTriageStore } from "@/store/triage-store";
@@ -18,7 +16,8 @@ export function PcLensApp() {
       {phase === "symptom_picker" && <SymptomPicker />}
       {phase === "no_power_inline" && <NoPowerInline />}
       {phase === "unsupported" && <UnsupportedNotice />}
-      {(phase === "camera" || phase === "scan_stage") && <CameraPlaceholder />}
+      {phase === "camera" && <PhotoUploadFallback />}
+      {phase === "scan_stage" && <ScanStage />}
       {phase === "resolved" && <ResolvedPlaceholder />}
       {phase === "handoff" && <HandoffPlaceholder />}
     </main>

@@ -10,6 +10,7 @@ import {
   PowerOff,
   ScanLine,
 } from "lucide-react";
+import { SamplePcPicker } from "@/components/sample-pc-picker";
 import { parseApiErrorMessage } from "@/lib/api-errors";
 import {
   MAX_SYMPTOM_LENGTH,
@@ -199,6 +200,10 @@ export function SymptomPicker() {
             <span>{errorMessage}</span>
           </p>
         )}
+
+        <div className="pt-2">
+          <SamplePcPicker subtle />
+        </div>
       </form>
     </section>
   );
