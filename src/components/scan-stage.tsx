@@ -7,7 +7,6 @@ import {
   Camera,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
   HelpCircle,
   Loader2,
   RefreshCw,
@@ -165,18 +164,18 @@ export function ScanStage() {
       data-photo-missing={photoMissingOnReload ? "true" : "false"}
       className="relative flex min-h-dvh flex-1 flex-col bg-zinc-950"
     >
-      {/* Top floating bar */}
-      <header className="flex items-center justify-between gap-2 px-4 py-3">
+      {/* Floating top bar over full-bleed photo stage */}
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-4 pt-3 pb-6">
         <button
           type="button"
           onClick={() => openCamera(effectiveMode)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 text-xs font-medium text-zinc-200 transition hover:border-zinc-600"
+          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-100 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75"
         >
           <Camera className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
           <span>Retake</span>
         </button>
 
-        <span className="rounded-full border border-zinc-800 bg-zinc-900/90 px-3 py-1 text-[11px] font-medium text-zinc-300">
+        <span className="rounded-full bg-black/50 px-3 py-1 text-[11px] font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl">
           {isBackPanel
             ? "Back of PC"
             : effectiveMode === "led_closeup"
@@ -188,7 +187,7 @@ export function ScanStage() {
           type="button"
           onClick={resetSession}
           aria-label="Start over"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-zinc-100"
+          className="lens-tactile inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/50 px-3 text-xs font-medium text-zinc-200 ring-1 ring-white/15 backdrop-blur-xl hover:bg-black/75 hover:text-zinc-50"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">Start over</span>
@@ -198,7 +197,7 @@ export function ScanStage() {
       {/* Frozen Photo Stage */}
       <div
         ref={stageRef}
-        className="relative flex min-h-[240px] flex-1 items-center justify-center overflow-hidden bg-black"
+        className="relative flex min-h-[260px] flex-1 items-center justify-center overflow-hidden bg-black pt-12"
       >
         {activePhotoDataUrl ? (
           <img
@@ -242,7 +241,7 @@ export function ScanStage() {
 
         {/* Glowing circular tappable pins (hidden when photo is missing) */}
         {activePhotoDataUrl &&
-          pins.map((pin) => {
+          pins.map((pin, index) => {
             const projected = projectBoxToPin(pin.box_2d, containerSize, naturalSize);
             const isSelected = selectedPin?.id === pin.id;
             return (
@@ -255,14 +254,16 @@ export function ScanStage() {
                 }}
                 aria-label={`Pin: ${pin.label}`}
                 aria-pressed={isSelected}
-                style={{
-                  left: `${projected.leftPct}%`,
-                  top: `${projected.topPct}%`,
-                }}
-                className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${pinColorClass(
-                  pin.kind,
-                  isSelected,
-                )}`}
+                style={
+                  {
+                    left: `${projected.leftPct}%`,
+                    top: `${projected.topPct}%`,
+                    "--pin-index": index,
+                  } as React.CSSProperties
+                }
+                className={`lens-pin-drop lens-tactile absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  isSelected ? "lens-pin-radar z-10" : "z-0"
+                } ${pinColorClass(pin.kind, isSelected)}`}
               >
                 <span>{pin.priority}</span>
               </button>
@@ -270,29 +271,33 @@ export function ScanStage() {
           })}
 
         {isScanning && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-950/75 text-zinc-100">
-            <Loader2 className="h-6 w-6 animate-spin text-emerald-400" aria-hidden="true" />
-            <span className="text-xs font-medium">Re-scanning photo...</span>
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 overflow-hidden bg-zinc-950/60 text-zinc-100 backdrop-blur-[1px]">
+            <div className="lens-scan-beam" aria-hidden="true" />
+            <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-medium ring-1 ring-white/15 backdrop-blur-md">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" aria-hidden="true" />
+              <span>Re-scanning photo...</span>
+            </div>
           </div>
         )}
       </div>
 
       {/* Collapsible Maps-style Bottom Sheet */}
-      <div className="rounded-t-3xl border-t border-zinc-800 bg-zinc-950 px-5 pt-2.5 pb-6 shadow-[0_-16px_40px_rgba(0,0,0,0.65)]">
+      <div className="lens-sheet-enter relative z-20 -mt-5 rounded-t-[1.75rem] border-t border-white/10 bg-zinc-950/92 px-5 pt-2.5 pb-6 shadow-[0_-20px_50px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
         <div className="mb-3 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setSheetExpanded((prev) => !prev)}
             aria-expanded={sheetExpanded}
-            className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 hover:text-zinc-300"
+            className="flex flex-1 items-center gap-1.5 py-1 text-zinc-500 transition hover:text-zinc-300"
           >
-            <span className="h-1 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
+            <span className="h-1 w-10 rounded-full bg-zinc-600/80" aria-hidden="true" />
             <span className="sr-only">Toggle details sheet</span>
-            {sheetExpanded ? (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
+                sheetExpanded ? "" : "rotate-180"
+              }`}
+              aria-hidden="true"
+            />
           </button>
 
           <button
@@ -308,10 +313,10 @@ export function ScanStage() {
               setSheetExpanded(true);
               setAskOpen(!isAskOpen);
             }}
-            className={`inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition ${
+            className={`lens-tactile inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium ${
               isAskOpen
-                ? "border-sky-400 bg-sky-400/20 text-sky-100"
-                : "border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-sky-400/60 hover:text-sky-100"
+                ? "border-sky-400 bg-sky-400/20 text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
+                : "border-white/15 bg-zinc-900/90 text-zinc-200 hover:border-sky-400/60 hover:text-sky-100"
             } disabled:cursor-not-allowed disabled:opacity-45`}
           >
             <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -369,10 +374,10 @@ export function ScanStage() {
 
             {/* Selected pin header */}
             {lastScan?.sceneStatus === "ok" && selectedPin && (
-              <div className="space-y-1">
+              <div key={selectedPin.id} className="lens-step-enter space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-base font-semibold text-zinc-50">{selectedPin.label}</h2>
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+                  <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-zinc-200">
                     Pin #{selectedPin.priority}
                   </span>
                 </div>

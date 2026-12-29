@@ -31,8 +31,8 @@ export function NoPowerInline() {
           </p>
         </header>
 
-        <ol className="space-y-3">
-          <li className="flex items-start gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+        <ol className="lens-stagger space-y-3">
+          <li className="lens-surface flex items-start gap-3 rounded-2xl border border-white/[0.08] p-4">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-200">
               1
             </span>
@@ -47,7 +47,7 @@ export function NoPowerInline() {
             </div>
           </li>
 
-          <li className="flex items-start gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+          <li className="lens-surface flex items-start gap-3 rounded-2xl border border-white/[0.08] p-4">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-200">
               2
             </span>
@@ -69,7 +69,7 @@ export function NoPowerInline() {
         <button
           type="button"
           onClick={resolveNoPowerFixed}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-zinc-950 hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
         >
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           <span>Fixed it!</span>
@@ -77,7 +77,7 @@ export function NoPowerInline() {
         <button
           type="button"
           onClick={advanceNoPowerToBackPanel}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
+          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 hover:border-white/30 hover:bg-zinc-800"
         >
           <MonitorOff className="h-4 w-4 text-sky-400" aria-hidden="true" />
           <span>Fans spin now, screen still black</span>
@@ -85,7 +85,7 @@ export function NoPowerInline() {
         <button
           type="button"
           onClick={escalateNoPowerToHandoff}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-transparent px-4 text-sm font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200"
+          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-transparent px-4 text-sm font-medium text-zinc-400 hover:border-white/20 hover:text-zinc-200"
         >
           <ShieldAlert className="h-4 w-4" aria-hidden="true" />
           <span>Still won&apos;t power on</span>

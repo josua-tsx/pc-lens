@@ -87,7 +87,7 @@ export function HandoffCard() {
 
         <pre
           data-testid="handoff-summary"
-          className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-200"
+          className="lens-surface overflow-x-auto rounded-2xl border border-white/[0.08] p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-200"
         >
           {summaryText}
         </pre>
@@ -97,7 +97,7 @@ export function HandoffCard() {
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+          className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
         >
           {copied ? (
             <>
@@ -115,7 +115,7 @@ export function HandoffCard() {
         <button
           type="button"
           onClick={resetSession}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
+          className="lens-tactile flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 hover:border-white/30 hover:bg-zinc-800"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Start over</span>

@@ -110,7 +110,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
       data-testid="ask-drawer"
       role="dialog"
       aria-label="Ask about this photo"
-      className="mt-3 space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/95 p-3.5 shadow-xl"
+      className="lens-drawer-enter mt-3 space-y-3 rounded-2xl border border-white/10 bg-zinc-900/90 p-3.5 shadow-2xl backdrop-blur-xl"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
@@ -162,7 +162,10 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
       {askHistory.length > 0 && (
         <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
           {askHistory.map((turn, index) => (
-            <div key={`${index}-${turn.question}`} className="space-y-1 text-xs leading-relaxed">
+            <div
+              key={`${index}-${turn.question}`}
+              className="lens-step-enter space-y-1 text-xs leading-relaxed"
+            >
               <div className="rounded-xl bg-zinc-800/90 px-3 py-2 text-zinc-100">
                 <span className="sr-only">You asked: </span>
                 {turn.question}
@@ -220,7 +223,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
           type="submit"
           disabled={isAsking || limitReached || photoUnavailable}
           aria-label="Send"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-400 px-3 text-xs font-semibold text-zinc-950 transition hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="lens-tactile inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-400 px-3 text-xs font-semibold text-zinc-950 hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isAsking ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

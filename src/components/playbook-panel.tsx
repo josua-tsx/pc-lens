@@ -52,12 +52,12 @@ export function PlaybookPanel() {
         </span>
       </div>
 
-      {/* Inline Power-Off Safety Gate */}
+      {/* Inline Power-Off Safety Gate with animated tactile switch */}
       {activeStep.requiresPowerOff && (
         <label
-          className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
+          className={`lens-tactile flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 ${
             safetyConfirmed
-              ? "border-emerald-500/40 bg-emerald-950/30"
+              ? "border-emerald-500/45 bg-emerald-950/30 shadow-[0_0_24px_rgba(16,185,129,0.12)]"
               : "border-amber-500/40 bg-amber-950/25"
           }`}
         >
@@ -65,7 +65,7 @@ export function PlaybookPanel() {
             type="checkbox"
             checked={safetyConfirmed}
             onChange={(event) => setSafetyConfirmed(event.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-emerald-400"
+            className="peer sr-only"
           />
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
@@ -85,14 +85,35 @@ export function PlaybookPanel() {
               PSU switch flipped to O (OFF) &amp; front power button pressed once
             </p>
           </div>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-400 ${
+              safetyConfirmed ? "bg-emerald-500" : "bg-zinc-700"
+            }`}
+          >
+            <span
+              className={`h-6 w-6 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+                safetyConfirmed ? "translate-x-5" : "translate-x-0"
+              }`}
+            />
+          </span>
         </label>
       )}
+
+      {/* Slim animated progress track */}
+      <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-800/90" aria-hidden="true">
+        <div
+          className="h-full rounded-full bg-emerald-400 transition-[width] duration-300 ease-out"
+          style={{ width: `${((safeIndex + 1) / steps.length) * 100}%` }}
+        />
+      </div>
 
       {/* Locked state vs. single active step instructions */}
       {isLocked ? (
         <div
+          key={`locked-${activeStep.id}`}
           data-testid="playbook-locked"
-          className="flex items-center gap-2.5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3.5 text-xs text-zinc-400"
+          className="lens-step-enter lens-surface flex items-center gap-2.5 rounded-2xl border border-white/[0.08] p-3.5 text-xs text-zinc-400"
         >
           <Lock className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
           <span>
@@ -102,8 +123,9 @@ export function PlaybookPanel() {
         </div>
       ) : (
         <div
+          key={activeStep.id}
           data-testid="playbook-active-step"
-          className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4"
+          className="lens-step-enter lens-surface space-y-3 rounded-2xl border border-white/[0.08] p-4"
         >
           <h3 className="text-base font-semibold text-zinc-50">{activeStep.title}</h3>
           <p className="text-sm leading-relaxed text-zinc-200">{activeStep.instruction}</p>
@@ -129,7 +151,7 @@ export function PlaybookPanel() {
             <button
               type="button"
               onClick={markResolved}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+              className="lens-tactile flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Fixed it!</span>
@@ -138,7 +160,7 @@ export function PlaybookPanel() {
             <button
               type="button"
               onClick={advancePlaybookStep}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
+              className="lens-tactile flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 hover:border-white/30 hover:bg-zinc-800"
             >
               <span>
                 {isLastStep

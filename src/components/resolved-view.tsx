@@ -8,9 +8,13 @@ export function ResolvedView() {
   const resetSession = useTriageStore((state) => state.resetSession);
 
   return (
-    <section className="flex flex-1 flex-col justify-between gap-6 px-5 py-8">
-      <div className="space-y-4">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-400">
+    <section className="relative flex flex-1 flex-col justify-between gap-6 overflow-hidden px-5 py-8">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.18),transparent_70%)]"
+        aria-hidden="true"
+      />
+      <div className="relative space-y-4">
+        <div className="lens-pop-in inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/15 text-emerald-300 shadow-[0_0_28px_rgba(16,185,129,0.3)]">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">All set!</h1>
@@ -29,7 +33,7 @@ export function ResolvedView() {
       <button
         type="button"
         onClick={resetSession}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+        className="lens-tactile relative flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
       >
         <RotateCcw className="h-4 w-4" aria-hidden="true" />
         <span>Start over</span>
