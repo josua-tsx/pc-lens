@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { HowItWorksReel } from "@/components/how-it-works-reel";
 import { PcLensLogo } from "@/components/pc-lens-logo";
 import { SamplePcPicker } from "@/components/sample-pc-picker";
@@ -59,66 +59,53 @@ const MORE_PROBLEMS: QuickPickOption[] = [
 function SymptomGlyph({ bucket }: { bucket: QuickPickBucket }) {
   if (bucket === "no_display") {
     return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect
-          x="3"
-          y="4.5"
-          width="18"
-          height="12"
-          rx="2"
-          stroke="#f3f4f6"
-          strokeWidth="1.4"
-          strokeOpacity="0.9"
-        />
-        <path
-          d="M9 20H15M12 16.5V20"
-          stroke="#f3f4f6"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeOpacity="0.55"
-        />
-        <path d="M7.5 10.5H16.5" stroke="#8f94a0" strokeWidth="1.1" strokeDasharray="2 2" />
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#e5e7eb"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M17 17H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h1" />
+        <path d="M11 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-.6 1.4" />
+        <path d="M12 17v4M8 21h8" />
+        <path d="M2 2l20 20" stroke="#aeb2bc" />
       </svg>
     );
   }
   if (bucket === "debug_light") {
     return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect
-          x="4"
-          y="4"
-          width="16"
-          height="16"
-          rx="2.5"
-          stroke="#f3f4f6"
-          strokeWidth="1.3"
-          strokeOpacity="0.8"
-        />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="6" y="6" width="12" height="12" rx="2" stroke="#e5e7eb" strokeWidth="1.5" />
         <path
-          d="M8 8.5H13.5M8 12H12M8 15.5H15"
+          d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"
           stroke="#8f94a0"
-          strokeWidth="1.2"
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
-        <circle cx="16.5" cy="9" r="3" fill="#f59e0b" fillOpacity="0.22" />
-        <circle cx="16.5" cy="9" r="1.5" fill="#f59e0b" />
+        <circle cx="12" cy="12" r="4" fill="#f59e0b" fillOpacity="0.22" />
+        <circle cx="12" cy="12" r="1.8" fill="#f59e0b" />
       </svg>
     );
   }
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect
-        x="5"
-        y="4"
-        width="14"
-        height="16"
-        rx="2.5"
-        stroke="#f3f4f6"
-        strokeWidth="1.3"
-        strokeOpacity="0.8"
-      />
-      <path d="M12 7.5V11" stroke="#f3f4f6" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="15.2" r="2.2" stroke="#8f94a0" strokeWidth="1.3" />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#e5e7eb"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3v8" />
+      <path d="M18.36 6.64A9 9 0 1 1 5.64 6.64" />
     </svg>
   );
 }
@@ -210,26 +197,30 @@ export function SymptomPicker() {
             </p>
           </div>
 
-          <div className="lens-stagger space-y-2" role="group" aria-label="Quick symptom options">
+          <div
+            className="lens-stagger divide-y divide-white/[0.09] border-y border-white/[0.09]"
+            role="group"
+            aria-label="Quick symptom options"
+          >
             {QUICK_PICKS.map((option) => (
               <button
                 key={option.bucket}
                 type="button"
                 onClick={() => selectQuickPick(option.bucket)}
-                className="lens-card lens-tactile group flex w-full items-center gap-3.5 rounded-2xl px-4 py-3 text-left hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="lens-tactile group flex w-full items-center gap-4 rounded-lg px-2 py-4 text-left hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[11px] border border-white/[0.09] bg-[#0a0b0e] shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
+                <span className="flex w-6 shrink-0 items-center justify-center opacity-90 transition-opacity group-hover:opacity-100">
                   <SymptomGlyph bucket={option.bucket} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] leading-snug font-semibold tracking-[-0.015em] text-[#f3f4f6]">
                     {option.title}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-[#aeb2bc]">{option.subtitle}</span>
+                  <span className="mt-0.5 block text-[13px] text-[#8f94a0]">{option.subtitle}</span>
                 </span>
-                <ChevronRight
+                <ArrowRight
                   strokeWidth={1.75}
-                  className="h-4 w-4 shrink-0 text-[#8f94a0] transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[#f3f4f6]"
+                  className="h-4 w-4 shrink-0 text-[#6e7380] transition-all duration-200 ease-out group-hover:translate-x-1 group-hover:text-[#f3f4f6]"
                   aria-hidden="true"
                 />
               </button>
