@@ -254,6 +254,20 @@ export function SymptomPicker() {
                 )}
               </button>
             </div>
+            {isSubmitting && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="lens-chat-msg-ai inline-flex items-center gap-2.5 px-1 text-[12.5px] text-[#aeb2bc]"
+              >
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  <span className="lens-typing-dot" />
+                  <span className="lens-typing-dot" />
+                  <span className="lens-typing-dot" />
+                </span>
+                <span className="lens-shimmer-text font-medium">Checking your symptom...</span>
+              </div>
+            )}
             {errorMessage && (
               <p
                 id="symptom-error"

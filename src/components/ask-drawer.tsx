@@ -27,6 +27,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
   const addAskTurn = useTriageStore((state) => state.addAskTurn);
 
   const [question, setQuestion] = useState("");
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const threadEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -42,12 +43,12 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
   useEffect(() => {
     if (
       isAskOpen &&
-      askHistory.length > 0 &&
+      (askHistory.length > 0 || (isAsking && pendingQuestion !== null)) &&
       typeof threadEndRef.current?.scrollIntoView === "function"
     ) {
       threadEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [isAskOpen, askHistory.length]);
+  }, [isAskOpen, askHistory.length, isAsking, pendingQuestion]);
 
   if (!isAskOpen) {
     return null;
@@ -55,6 +56,7 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
 
   function handleClose() {
     abortControllerRef.current?.abort();
+    setPendingQuestion(null);
     setAsking(false);
     setAskOpen(false);
   }
@@ -79,8 +81,10 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    setAsking(true);
+    setPendingQuestion(trimmed);
+    setQuestion("");
     setAskError(null);
+    setAsking(true);
 
     const result = await runAskQuestion({
       question: trimmed,
@@ -94,13 +98,15 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
     });
 
     if (result.ok) {
+      setPendingQuestion(null);
       addAskTurn({
         question: trimmed,
         answer: result.data.answer,
       });
-      setQuestion("");
       setAsking(false);
     } else if (!result.aborted) {
+      setPendingQuestion(null);
+      setQuestion(trimmed);
       setAskError(result.error);
     }
   }
@@ -144,23 +150,51 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
       </div>
 
       {/* Thread */}
-      {askHistory.length > 0 && (
-        <div className="max-h-48 space-y-2.5 overflow-y-auto pr-1">
+      {(askHistory.length > 0 || (isAsking && pendingQuestion !== null)) && (
+        <div className="max-h-52 space-y-2.5 overflow-y-auto pr-1">
           {askHistory.map((turn, index) => (
             <div
               key={`${index}-${turn.question}`}
-              className="lens-step-enter space-y-1.5 text-[13px] leading-relaxed"
+              className="space-y-1.5 text-[13px] leading-relaxed"
             >
-              <div className="ml-6 rounded-[14px] rounded-br-[4px] border border-white/10 bg-white/[0.08] px-3 py-2 text-[#f3f4f6]">
+              <div className="lens-chat-msg-user ml-6 rounded-[14px] rounded-br-[4px] border border-white/10 bg-white/[0.08] px-3 py-2 text-[#f3f4f6]">
                 <span className="sr-only">You asked: </span>
                 {turn.question}
               </div>
-              <div className="mr-2 rounded-[14px] rounded-bl-[4px] border border-white/[0.09] bg-[#0a0b0e] px-3 py-2.5 text-[#aeb2bc]">
+              <div className="lens-chat-msg-ai mr-2 rounded-[14px] rounded-bl-[4px] border border-white/[0.09] bg-[#0a0b0e] px-3 py-2.5 text-[#aeb2bc]">
                 <span className="sr-only">PC Lens answered: </span>
                 {turn.answer}
               </div>
             </div>
           ))}
+
+          {isAsking && pendingQuestion !== null && (
+            <div className="space-y-1.5 text-[13px] leading-relaxed">
+              <div
+                data-testid="ask-pending-user"
+                className="lens-chat-msg-user ml-6 rounded-[14px] rounded-br-[4px] border border-white/10 bg-white/[0.08] px-3 py-2 text-[#f3f4f6]"
+              >
+                <span className="sr-only">Sending question: </span>
+                {pendingQuestion}
+              </div>
+              <div
+                data-testid="ask-loading"
+                role="status"
+                aria-live="polite"
+                className="lens-chat-msg-ai mr-2 inline-flex items-center gap-2.5 rounded-[14px] rounded-bl-[4px] border border-white/[0.09] bg-[#0a0b0e] px-3.5 py-2.5 text-[12.5px] text-[#aeb2bc]"
+              >
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  <span className="lens-typing-dot" />
+                  <span className="lens-typing-dot" />
+                  <span className="lens-typing-dot" />
+                </span>
+                <span className="lens-shimmer-text font-medium">
+                  {pinContext ? `Inspecting ${pinContext.label}...` : "Inspecting photo..."}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div ref={threadEndRef} />
         </div>
       )}
