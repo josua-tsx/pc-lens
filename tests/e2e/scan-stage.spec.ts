@@ -59,7 +59,9 @@ test.describe("Slice 2 — Scan stage, samples, upload & pin interactions", () =
 
     // Tap second pin to update sheet summary
     await page.getByRole("button", { name: /Pin: GPU ports/i }).click();
-    await expect(page.getByText(/Horizontal display ports on the dedicated graphics card/i)).toBeVisible();
+    await expect(
+      page.getByText(/Horizontal display ports on the dedicated graphics card/i),
+    ).toBeVisible();
   });
 
   test("upload fallback rejects unsupported format inline and accepts valid JPEG", async ({
@@ -267,7 +269,9 @@ test.describe("Slice 2 — Scan stage, samples, upload & pin interactions", () =
     await expect(
       page.getByRole("button", { name: /Scan closer near motherboard edge/i }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: /Continue with top safe checks/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Continue with top safe checks/i }),
+    ).toBeVisible();
   });
 
   test("API 429 non-JSON error preserves captured photo and shows Try again", async ({ page }) => {

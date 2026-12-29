@@ -5,9 +5,7 @@ import { DEFAULT_GEMINI_MODEL } from "@/lib/gemini";
 export const SCAN_MODEL = DEFAULT_GEMINI_MODEL;
 export const DEFAULT_SCAN_THINKING_BUDGET = 512;
 
-export function getScanThinkingBudget(
-  rawBudget = process.env.SCAN_THINKING_BUDGET,
-): number {
+export function getScanThinkingBudget(rawBudget = process.env.SCAN_THINKING_BUDGET): number {
   if (!rawBudget) {
     return DEFAULT_SCAN_THINKING_BUDGET;
   }

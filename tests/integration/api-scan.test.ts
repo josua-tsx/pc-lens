@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  GeminiTimeoutError,
-  GeminiUpstreamError,
-  type GeminiJsonClient,
-} from "@/lib/gemini";
+import { GeminiTimeoutError, GeminiUpstreamError, type GeminiJsonClient } from "@/lib/gemini";
 import { handleScanPost } from "@/lib/handlers/scan-handler";
 
 function createRequest(body: unknown, contentType = "application/json"): Request {

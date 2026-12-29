@@ -6,17 +6,8 @@ import {
   PLAYBOOK_BRANCHES,
   type PlaybookStep,
 } from "@/lib/playbook";
-import {
-  clearAllPhotos,
-  deletePhoto,
-  loadPhoto,
-  savePhoto,
-} from "@/lib/photo-storage";
-import {
-  createTriageStore,
-  SESSION_STORAGE_KEY,
-  type ActiveBranch,
-} from "@/store/triage-store";
+import { clearAllPhotos, deletePhoto, loadPhoto, savePhoto } from "@/lib/photo-storage";
+import { createTriageStore, SESSION_STORAGE_KEY, type ActiveBranch } from "@/store/triage-store";
 
 const ALL_BRANCHES: readonly ActiveBranch[] = [
   "no_power",
@@ -28,13 +19,7 @@ const ALL_BRANCHES: readonly ActiveBranch[] = [
   "general_no_led",
 ];
 
-const INTERNAL_BRANCHES: readonly ActiveBranch[] = [
-  "CPU",
-  "DRAM",
-  "VGA",
-  "BOOT",
-  "general_no_led",
-];
+const INTERNAL_BRANCHES: readonly ActiveBranch[] = ["CPU", "DRAM", "VGA", "BOOT", "general_no_led"];
 
 const FORBIDDEN_PATTERNS: readonly RegExp[] = [
   /\bflash(?:ing)?\s+(?:the\s+)?bios\b/i,
@@ -355,5 +340,56 @@ describe("TriageStore safetyConfirmed auto-relock & recovery invariants", () => 
     expect(store.getState().currentStepIndex).toBe(0);
     expect(store.getState().completedCheckIds).toEqual([]);
     expect(store.getState().photoMissingOnReload).toBe(false);
+  });
+
+  it("preserves monitorCableConfirmed and move-cable-to-gpu across back_panel -> inside_case -> handoff", () => {
+    const store = createTriageStore();
+    store.getState().applyScanResult({
+      mode: "back_panel",
+      sceneStatus: "ok",
+      framingHint: null,
+      pins: [],
+      hasDiscreteGpu: true,
+      displayCableLocation: "motherboard",
+      ledStatus: null,
+      ledLabel: null,
+      postCode: null,
+    });
+    store.getState().confirmMonitorCable(true);
+    store.getState().setSafetyConfirmed(true);
+
+    store.getState().advanceBackPanelCableToInsideCase();
+    expect(store.getState().phase).toBe("camera");
+    expect(store.getState().scanMode).toBe("inside_case");
+    expect(store.getState().safetyConfirmed).toBe(false);
+    expect(store.getState().monitorCableConfirmed).toBe(true);
+    expect(store.getState().completedCheckIds).toContain("move-cable-to-gpu");
+
+    store.getState().applyScanResult({
+      mode: "inside_case",
+      sceneStatus: "ok",
+      framingHint: null,
+      pins: [],
+      hasDiscreteGpu: null,
+      displayCableLocation: null,
+      ledStatus: "legible",
+      ledLabel: "DRAM",
+      postCode: null,
+    });
+    expect(store.getState().monitorCableConfirmed).toBe(true);
+
+    const summary = formatHandoffSummary({
+      symptomBucket: store.getState().symptomBucket,
+      symptomText: store.getState().symptomText,
+      backPanelSummary: store.getState().backPanelSummary,
+      monitorCableConfirmed: store.getState().monitorCableConfirmed,
+      lastScan: store.getState().lastScan,
+      detectedPostCode: store.getState().detectedPostCode,
+      activeBranch: store.getState().activeBranch,
+      completedCheckIds: store.getState().completedCheckIds,
+    });
+
+    expect(summary).toContain("(confirmed going to monitor)");
+    expect(summary).toContain("- Move display cable to the graphics card");
   });
 });

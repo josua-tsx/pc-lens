@@ -121,4 +121,15 @@ describe("POST /api/triage handler", () => {
     const body = (await response.json()) as { error: { code: string; message: string } };
     expect(body.error.code).toBe("RATE_LIMITED");
   });
+
+  it("returns 413 for payloads exceeding 1.5 MB without calling Gemini", async () => {
+    const client = makeStubClient(async () => "");
+    const oversizedBody = JSON.stringify({ text: "a".repeat(1.6 * 1024 * 1024) });
+    const response = await handleTriagePost(makeRequest(oversizedBody), { client });
+
+    expect(response.status).toBe(413);
+    const body = (await response.json()) as { error: { code: string; message: string } };
+    expect(body.error.code).toBe("PAYLOAD_TOO_LARGE");
+    expect(client.generateJson).not.toHaveBeenCalled();
+  });
 });

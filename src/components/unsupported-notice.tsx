@@ -23,9 +23,9 @@ export function UnsupportedNotice() {
           </p>
         </div>
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 text-xs leading-relaxed text-zinc-400">
-          We don&apos;t cover software crashes (like Windows BSOD), driver issues, Wi-Fi, or
-          laptop repairs yet. If your desktop actually has a black screen or debug light, head
-          back and pick a quick option.
+          We don&apos;t cover software crashes (like Windows BSOD), driver issues, Wi-Fi, or laptop
+          repairs yet. If your desktop actually has a black screen or debug light, head back and
+          pick a quick option.
         </div>
       </div>
 

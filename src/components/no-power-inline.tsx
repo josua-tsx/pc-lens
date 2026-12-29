@@ -25,9 +25,7 @@ export function NoPowerInline() {
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-400/10 text-rose-400">
             <PlugZap className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
-            Quick power check
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Quick power check</h1>
           <p className="text-sm text-zinc-400">
             Before opening anything, check these two external power points:
           </p>
@@ -39,10 +37,12 @@ export function NoPowerInline() {
               1
             </span>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-zinc-100">Check the wall outlet & power cord</p>
+              <p className="text-sm font-medium text-zinc-100">
+                Check the wall outlet & power cord
+              </p>
               <p className="text-xs leading-relaxed text-zinc-400">
-                Make sure the cable is pushed firmly into both the PC and a working wall outlet
-                (or a switched-on surge protector).
+                Make sure the cable is pushed firmly into both the PC and a working wall outlet (or
+                a switched-on surge protector).
               </p>
             </div>
           </li>
@@ -57,8 +57,8 @@ export function NoPowerInline() {
               </p>
               <p className="text-xs leading-relaxed text-zinc-400">
                 On the back of the PC near the power cable, toggle the rocker switch to{" "}
-                <strong className="text-zinc-200">I (ON)</strong>, then press the front power
-                button once.
+                <strong className="text-zinc-200">I (ON)</strong>, then press the front power button
+                once.
               </p>
             </div>
           </li>

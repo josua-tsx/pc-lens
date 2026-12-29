@@ -154,9 +154,7 @@ export function PhotoUploadFallback({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-zinc-100">Upload a JPG, PNG, or WebP photo</p>
-              <p className="text-xs text-zinc-400">
-                Resized right on your device before scanning.
-              </p>
+              <p className="text-xs text-zinc-400">Resized right on your device before scanning.</p>
             </div>
           </div>
         )}
@@ -167,10 +165,7 @@ export function PhotoUploadFallback({
             className="flex flex-col gap-3 rounded-2xl border border-rose-500/30 bg-rose-950/40 p-3.5 text-xs text-rose-100"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-rose-400"
-                aria-hidden="true"
-              />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
               <p className="leading-relaxed">{scanError}</p>
             </div>
             {activePhotoDataUrl && (
@@ -192,10 +187,7 @@ export function PhotoUploadFallback({
             role="alert"
             className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-950/40 px-3 py-2.5 text-xs text-amber-100"
           >
-            <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
-              aria-hidden="true"
-            />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
             <span>{formatError}</span>
           </p>
         )}

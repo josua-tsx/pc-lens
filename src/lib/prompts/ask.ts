@@ -52,7 +52,8 @@ export function buildAskPrompt(params: BuildAskPromptParams): string {
       ? [
           "Prior conversation for this photo:",
           ...params.history.map(
-            (turn, index) => `Turn ${index + 1} Q: ${turn.question}\nTurn ${index + 1} A: ${turn.answer}`,
+            (turn, index) =>
+              `Turn ${index + 1} Q: ${turn.question}\nTurn ${index + 1} A: ${turn.answer}`,
           ),
         ].join("\n")
       : "Prior conversation for this photo: none.";

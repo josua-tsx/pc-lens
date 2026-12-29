@@ -40,7 +40,11 @@ export function AskDrawer({ pinContext, activeStepTitle }: AskDrawerProps) {
   }, []);
 
   useEffect(() => {
-    if (isAskOpen && askHistory.length > 0 && typeof threadEndRef.current?.scrollIntoView === "function") {
+    if (
+      isAskOpen &&
+      askHistory.length > 0 &&
+      typeof threadEndRef.current?.scrollIntoView === "function"
+    ) {
       threadEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [isAskOpen, askHistory.length]);

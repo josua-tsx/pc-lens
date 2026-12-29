@@ -57,6 +57,9 @@ export function ScanStage() {
   const selectManualLedLabel = useTriageStore((state) => state.selectManualLedLabel);
   const continueWithSafeChecks = useTriageStore((state) => state.continueWithSafeChecks);
   const openCamera = useTriageStore((state) => state.openCamera);
+  const advanceBackPanelCableToInsideCase = useTriageStore(
+    (state) => state.advanceBackPanelCableToInsideCase,
+  );
   const setScanning = useTriageStore((state) => state.setScanning);
   const setScanError = useTriageStore((state) => state.setScanError);
   const applyScanResult = useTriageStore((state) => state.applyScanResult);
@@ -316,9 +319,7 @@ export function ScanStage() {
           </button>
         </div>
 
-        {sheetExpanded && (
-          <AskDrawer pinContext={selectedPin} activeStepTitle={activeStepTitle} />
-        )}
+        {sheetExpanded && <AskDrawer pinContext={selectedPin} activeStepTitle={activeStepTitle} />}
 
         {scanError && (
           <div
@@ -352,9 +353,7 @@ export function ScanStage() {
                     <h2 className="text-base font-semibold text-zinc-50">
                       Let&apos;s retake that photo
                     </h2>
-                    <p className="text-sm leading-relaxed text-zinc-300">
-                      {lastScan.framingHint}
-                    </p>
+                    <p className="text-sm leading-relaxed text-zinc-300">{lastScan.framingHint}</p>
                   </div>
                 </div>
                 <button
@@ -422,7 +421,7 @@ export function ScanStage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => openCamera("inside_case")}
+                  onClick={advanceBackPanelCableToInsideCase}
                   className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500"
                 >
                   <span>Still no display → Scan inside case</span>

@@ -1,15 +1,10 @@
 import { parseApiErrorMessage } from "@/lib/api-errors";
-import {
-  AskResponseSchema,
-  type AskResponse,
-  type AskTurn,
-} from "@/lib/contracts/ask";
+import { AskResponseSchema, type AskResponse, type AskTurn } from "@/lib/contracts/ask";
 import type { AllowedImageMimeType, DetectedPin } from "@/lib/contracts/scan";
 import { extractBase64FromDataUrl } from "@/lib/image-resize";
 
 export type AskCallResult =
-  | { ok: true; data: AskResponse }
-  | { ok: false; error: string; aborted?: boolean };
+  { ok: true; data: AskResponse } | { ok: false; error: string; aborted?: boolean };
 
 export async function runAskQuestion(params: {
   question: string;

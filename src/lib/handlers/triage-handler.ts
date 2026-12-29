@@ -1,4 +1,5 @@
 import { API_ERROR_STATUSES, apiErrorResponse } from "@/lib/api-errors";
+import { MAX_SCAN_BODY_BYTES } from "@/lib/contracts/scan";
 import { TriageRequestSchema, TriageResponseSchema } from "@/lib/contracts/triage";
 import {
   DEFAULT_GEMINI_TIMEOUT_MS,
@@ -24,9 +25,40 @@ export async function handleTriagePost(
   request: Request,
   options: TriageHandlerOptions = {},
 ): Promise<Response> {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const contentLength = Number.parseInt(contentLengthHeader, 10);
+    if (!Number.isNaN(contentLength) && contentLength > MAX_SCAN_BODY_BYTES) {
+      return apiErrorResponse(
+        API_ERROR_STATUSES.payloadTooLarge,
+        "PAYLOAD_TOO_LARGE",
+        "Request payload exceeds the 1.5 MB limit.",
+      );
+    }
+  }
+
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return apiErrorResponse(
+      API_ERROR_STATUSES.badRequest,
+      "INVALID_JSON",
+      "Could not read request body.",
+    );
+  }
+
+  if (Buffer.byteLength(rawText, "utf8") > MAX_SCAN_BODY_BYTES) {
+    return apiErrorResponse(
+      API_ERROR_STATUSES.payloadTooLarge,
+      "PAYLOAD_TOO_LARGE",
+      "Request payload exceeds the 1.5 MB limit.",
+    );
+  }
+
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = JSON.parse(rawText);
   } catch {
     return apiErrorResponse(
       API_ERROR_STATUSES.badRequest,

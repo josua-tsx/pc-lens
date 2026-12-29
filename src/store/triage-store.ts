@@ -1,12 +1,7 @@
 import { create, type StateCreator, type StoreApi } from "zustand";
 import { createStore } from "zustand/vanilla";
 import { MAX_ASK_TURNS, type AskTurn } from "@/lib/contracts/ask";
-import type {
-  DisplayCableLocation,
-  LedLabel,
-  ScanMode,
-  ScanResult,
-} from "@/lib/contracts/scan";
+import type { DisplayCableLocation, LedLabel, ScanMode, ScanResult } from "@/lib/contracts/scan";
 import type { TriageBucket, TriageResponse } from "@/lib/contracts/triage";
 import { clearAllPhotos, loadPhoto, savePhoto } from "@/lib/photo-storage";
 import { getPlaybookSteps } from "@/lib/playbook";
@@ -25,13 +20,7 @@ export type SessionPhase =
 export type { ScanMode };
 
 export type ActiveBranch =
-  | "no_power"
-  | "back_panel_cable"
-  | "CPU"
-  | "DRAM"
-  | "VGA"
-  | "BOOT"
-  | "general_no_led";
+  "no_power" | "back_panel_cable" | "CPU" | "DRAM" | "VGA" | "BOOT" | "general_no_led";
 
 export type QuickPickBucket = Exclude<TriageBucket, "unsupported">;
 
@@ -97,6 +86,7 @@ export interface TriageActions {
   escalateNoPowerToHandoff: () => void;
   returnToSymptomPicker: () => void;
   openCamera: (mode: ScanMode) => void;
+  advanceBackPanelCableToInsideCase: () => void;
   setActivePhoto: (dataUrl: string) => void;
   setScanning: (isScanning: boolean) => void;
   setScanError: (message: string | null) => void;
@@ -360,7 +350,7 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
         isScanning: false,
         lastScan: null,
         selectedPinId: null,
-        monitorCableConfirmed: null,
+        monitorCableConfirmed: mode === "back_panel" ? null : state.monitorCableConfirmed,
         askHistory: [],
         isAskOpen: false,
         isAsking: false,
@@ -369,6 +359,30 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
         // Mandatory auto-relock when opening inside_case or led_closeup camera
         safetyConfirmed: shouldRelockForCamera("camera", mode) ? false : state.safetyConfirmed,
       }));
+    },
+
+    advanceBackPanelCableToInsideCase: () => {
+      setAndPersist((state) => {
+        const nextCompleted = state.completedCheckIds.includes("move-cable-to-gpu")
+          ? state.completedCheckIds
+          : [...state.completedCheckIds, "move-cable-to-gpu"];
+        return {
+          phase: "camera",
+          scanMode: "inside_case",
+          completedCheckIds: nextCompleted,
+          scanError: null,
+          isScanning: false,
+          lastScan: null,
+          selectedPinId: null,
+          askHistory: [],
+          isAskOpen: false,
+          isAsking: false,
+          askError: null,
+          photoMissingOnReload: false,
+          // Mandatory auto-relock when opening powered-on inside_case camera
+          safetyConfirmed: false,
+        };
+      });
     },
 
     setActivePhoto: (dataUrl) => {
@@ -431,7 +445,7 @@ const triageStateCreator: StateCreator<TriageStore> = (set, get) => {
           lastScan: result,
           backPanelSummary: nextBackPanelSummary,
           selectedPinId: pickPrimaryPinId(result),
-          monitorCableConfirmed: null,
+          monitorCableConfirmed: result.mode === "back_panel" ? null : state.monitorCableConfirmed,
           activeBranch: nextActiveBranch,
           currentStepIndex: branchChanged ? 0 : state.currentStepIndex,
           safetyConfirmed: branchChanged ? false : state.safetyConfirmed,

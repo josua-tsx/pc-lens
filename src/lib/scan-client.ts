@@ -3,8 +3,7 @@ import { ScanResultSchema, type ScanMode, type ScanResult } from "@/lib/contract
 import { extractBase64FromDataUrl } from "@/lib/image-resize";
 
 export type ScanCallResult =
-  | { ok: true; data: ScanResult }
-  | { ok: false; error: string; aborted?: boolean };
+  { ok: true; data: ScanResult } | { ok: false; error: string; aborted?: boolean };
 
 export async function runPhotoScan(params: {
   mode: ScanMode;

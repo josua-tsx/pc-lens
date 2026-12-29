@@ -209,7 +209,10 @@ export function estimateTokenCostUsd(
   outputTokens: number,
   pricing: TokenPricingUsdPer1M = GEMINI_2_5_FLASH_PRICING,
 ): number {
-  return (inputTokens / 1_000_000) * pricing.inputPer1M + (outputTokens / 1_000_000) * pricing.outputPer1M;
+  return (
+    (inputTokens / 1_000_000) * pricing.inputPer1M +
+    (outputTokens / 1_000_000) * pricing.outputPer1M
+  );
 }
 
 export interface LatencySummary {

@@ -62,7 +62,8 @@ const STEP_CPU_8PIN_POWER: PlaybookStep = Object.freeze({
     "Locate the 8-pin (or 4+4-pin) EPS power connector near the top-left corner of the motherboard and press it firmly until the clip seats.",
   whyItHelps:
     "Without solid power to the CPU rail, the motherboard halts immediately and lights the CPU debug LED.",
-  visualCue: "Top-left corner above the CPU cooler; the plastic latch should hook over the socket ridge.",
+  visualCue:
+    "Top-left corner above the CPU cooler; the plastic latch should hook over the socket ridge.",
 });
 
 const STEP_ATX_24PIN_POWER: PlaybookStep = Object.freeze({
@@ -73,7 +74,8 @@ const STEP_ATX_24PIN_POWER: PlaybookStep = Object.freeze({
     "Locate the wide 24-pin power bundle along the right edge of the motherboard and press it firmly down until its side clip locks cleanly.",
   whyItHelps:
     "This main cable feeds power to the motherboard logic, memory slots, and startup circuitry.",
-  visualCue: "The thickest cable on the right edge of the motherboard; check that it sits flush with no tilt.",
+  visualCue:
+    "The thickest cable on the right edge of the motherboard; check that it sits flush with no tilt.",
 });
 
 const STEP_BOOT_DRIVE_CABLES: PlaybookStep = Object.freeze({
@@ -84,7 +86,8 @@ const STEP_BOOT_DRIVE_CABLES: PlaybookStep = Object.freeze({
     "If you use a 2.5-inch or 3.5-inch drive, press both the narrow SATA data cable (at the drive and motherboard) and the wider power plug firmly into place. For an M.2 SSD, verify its securing latch or screw is snug.",
   whyItHelps:
     "A loose storage cable or unseated drive prevents the PC from finding an operating system to hand off to.",
-  visualCue: "SATA cables sit flat at a 90° or straight plug; M.2 drives lie parallel to the motherboard.",
+  visualCue:
+    "SATA cables sit flat at a 90° or straight plug; M.2 drives lie parallel to the motherboard.",
 });
 
 const STEP_CLEAR_CMOS: PlaybookStep = Object.freeze({
@@ -95,7 +98,8 @@ const STEP_CLEAR_CMOS: PlaybookStep = Object.freeze({
     "Locate the flat silver CR2032 coin battery on the motherboard, gently press its metal clip to pop it out, wait 3 minutes, and press it back in shiny-side up.",
   whyItHelps:
     "Clearing CMOS resets stuck memory timings or display settings back to factory defaults without changing hardware.",
-  visualCue: "A watch-sized silver disc sitting in a circular holder, often partially behind the GPU.",
+  visualCue:
+    "A watch-sized silver disc sitting in a circular holder, often partially behind the GPU.",
 });
 
 const STEP_NO_POWER_WALL: PlaybookStep = Object.freeze({
@@ -106,7 +110,8 @@ const STEP_NO_POWER_WALL: PlaybookStep = Object.freeze({
     "Firmly push the AC power cord into the back of the PC and plug it directly into a known-working wall outlet (bypassing any switched power strip).",
   whyItHelps:
     "A tripped power strip or slightly loose rear cord cuts power before the motherboard ever receives standby voltage.",
-  visualCue: "The thick 3-prong cord at the bottom-back corner of the case should sit completely flush.",
+  visualCue:
+    "The thick 3-prong cord at the bottom-back corner of the case should sit completely flush.",
 });
 
 const STEP_NO_POWER_PSU_SWITCH: PlaybookStep = Object.freeze({

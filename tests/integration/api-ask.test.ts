@@ -16,9 +16,7 @@ function createRequest(body: unknown, contentType = "application/json"): Request
   });
 }
 
-function stubClient(
-  impl: (params: GeminiGenerateJsonParams) => Promise<string>,
-): GeminiJsonClient {
+function stubClient(impl: (params: GeminiGenerateJsonParams) => Promise<string>): GeminiJsonClient {
   return {
     generateJson: impl,
   };
@@ -62,10 +60,9 @@ describe("POST /api/ask handler", () => {
   });
 
   it("returns 400 on empty or whitespace question", async () => {
-    const response = await handleAskPost(
-      createRequest({ ...VALID_ASK_REQUEST, question: "   " }),
-      { client: stubClient(async () => JSON.stringify({ answer: "unused" })) },
-    );
+    const response = await handleAskPost(createRequest({ ...VALID_ASK_REQUEST, question: "   " }), {
+      client: stubClient(async () => JSON.stringify({ answer: "unused" })),
+    });
 
     expect(response.status).toBe(400);
     const data = await response.json();

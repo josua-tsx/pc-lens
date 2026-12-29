@@ -455,7 +455,9 @@ export function CameraViewfinder() {
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-4 py-2 text-xs font-medium text-zinc-100 backdrop-blur-md">
             <Loader2 className="h-4 w-4 animate-spin text-emerald-400" aria-hidden="true" />
             <span>
-              {cameraStatus === "initializing" ? "Opening rear camera..." : "Scanning hardware photo..."}
+              {cameraStatus === "initializing"
+                ? "Opening rear camera..."
+                : "Scanning hardware photo..."}
             </span>
           </div>
         </div>

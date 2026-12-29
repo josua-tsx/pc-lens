@@ -4,10 +4,10 @@
 
 Configure these variables in the Vercel project settings (and locally in `.env.local`):
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `GEMINI_API_KEY` | Yes | — | Server-only Google AI Studio API key. Never expose with `NEXT_PUBLIC_`. |
-| `SCAN_THINKING_BUDGET` | No | `512` | Gemini 2.5 Flash thinking token budget for `POST /api/scan` (`0`, `512`, or `1024`). |
+| Variable               | Required | Default | Description                                                                          |
+| ---------------------- | -------- | ------- | ------------------------------------------------------------------------------------ |
+| `GEMINI_API_KEY`       | Yes      | —       | Server-only Google AI Studio API key. Never expose with `NEXT_PUBLIC_`.              |
+| `SCAN_THINKING_BUDGET` | No       | `512`   | Gemini 2.5 Flash thinking token budget for `POST /api/scan` (`0`, `512`, or `1024`). |
 
 Verify `vercel.json` sets `maxDuration: 30` on `src/app/api/**/*.ts` so `/api/scan` has headroom above its 20s client/SDK timeout.
 

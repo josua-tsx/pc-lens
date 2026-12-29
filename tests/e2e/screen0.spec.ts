@@ -49,7 +49,9 @@ test.describe("Screen 0 triage flows", () => {
     await expect(page.getByRole("heading", { name: /Hand-off/i })).toBeVisible();
   });
 
-  test("rejects empty and short free-text input inline without a network call", async ({ page }) => {
+  test("rejects empty and short free-text input inline without a network call", async ({
+    page,
+  }) => {
     let triageCalls = 0;
     await page.route("**/api/triage", async (route) => {
       triageCalls += 1;
@@ -119,5 +121,37 @@ test.describe("Screen 0 triage flows", () => {
       await expect(page.getByText(item.expectedText)).toBeVisible();
       await page.unroute("**/api/triage");
     }
+  });
+
+  test("supports keyboard navigation with zero console or page errors", async ({ page }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on("pageerror", (error) => {
+      pageErrors.push(error.message);
+    });
+
+    await page.goto("/");
+    const noPowerCard = page.getByRole("button", { name: /Won't turn on at all/i });
+    await noPowerCard.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(/Check the wall outlet & power cord/i)).toBeVisible();
+
+    const fixedButton = page.getByRole("button", { name: /Fixed it!/i });
+    await fixedButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: /All set|Fixed/i })).toBeVisible();
+
+    const startOverButton = page.getByRole("button", { name: /Start over/i });
+    await startOverButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: /What is your PC doing/i })).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 });

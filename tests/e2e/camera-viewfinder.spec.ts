@@ -139,8 +139,11 @@ test.describe("Slice 3 — Live camera viewfinder", () => {
 
     const constraints = await page.evaluate(
       () =>
-        (window as unknown as { __lastTorchConstraints?: Array<{ advanced?: Array<{ torch?: boolean }> }> })
-          .__lastTorchConstraints ?? [],
+        (
+          window as unknown as {
+            __lastTorchConstraints?: Array<{ advanced?: Array<{ torch?: boolean }> }>;
+          }
+        ).__lastTorchConstraints ?? [],
     );
     expect(constraints.at(-1)?.advanced?.[0]?.torch).toBe(true);
   });

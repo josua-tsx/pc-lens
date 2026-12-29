@@ -1,9 +1,5 @@
 import { API_ERROR_STATUSES, apiErrorResponse } from "@/lib/api-errors";
-import {
-  AskRequestSchema,
-  AskResponseSchema,
-  MAX_ASK_BODY_BYTES,
-} from "@/lib/contracts/ask";
+import { AskRequestSchema, AskResponseSchema, MAX_ASK_BODY_BYTES } from "@/lib/contracts/ask";
 import { ALLOWED_IMAGE_MIME_TYPES } from "@/lib/contracts/scan";
 import {
   DEFAULT_GEMINI_TIMEOUT_MS,

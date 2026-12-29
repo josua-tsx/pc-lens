@@ -2,10 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleGenAI, type ContentListUnion, type Schema } from "@google/genai";
-import {
-  AskRequestSchema,
-  AskResponseSchema,
-} from "@/lib/contracts/ask";
+import { AskRequestSchema, AskResponseSchema } from "@/lib/contracts/ask";
 import {
   ScanResultSchema,
   type AllowedImageMimeType,
@@ -183,8 +180,7 @@ async function invokeGemini(params: {
 
   const usage = response.usageMetadata;
   const inputTokens = usage?.promptTokenCount ?? 0;
-  const outputTokens =
-    (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0);
+  const outputTokens = (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0);
 
   return { text, latencyMs, inputTokens, outputTokens };
 }
@@ -241,7 +237,9 @@ async function runTriageSuite(options: CliOptions, ai: GoogleGenAI | null): Prom
   const estCost = estimateTokenCostUsd(totalInputTokens, totalOutputTokens);
   const passed = summary.failures.length === 0;
 
-  console.log(`\n[triage] ${passed ? "PASS" : "FAIL"} — ${summary.correct}/${summary.total} (${formatPct(summary.accuracy)})`);
+  console.log(
+    `\n[triage] ${passed ? "PASS" : "FAIL"} — ${summary.correct}/${summary.total} (${formatPct(summary.accuracy)})`,
+  );
   console.log(
     `  latency: p50=${latency.p50Ms}ms p95=${latency.p95Ms}ms | tokens: in=${totalInputTokens} out=${totalOutputTokens} | estCost=$${estCost.toFixed(6)}`,
   );
@@ -328,9 +326,15 @@ async function runScanSuite(options: CliOptions, ai: GoogleGenAI | null): Promis
   const centroid = scoreCentroidHitRate(centroidCases);
   const latency = summarizeLatencies(latencies);
   const estCost = estimateTokenCostUsd(totalInputTokens, totalOutputTokens);
-  const passed = schemaFailures === 0 && abstention.fn === 0 && abstention.fp === 0 && centroid.misses.length === 0;
+  const passed =
+    schemaFailures === 0 &&
+    abstention.fn === 0 &&
+    abstention.fp === 0 &&
+    centroid.misses.length === 0;
 
-  console.log(`\n[scan] (budget=${options.budget}) ${passed ? "PASS" : "FAIL"} — schemaFailures=${schemaFailures}`);
+  console.log(
+    `\n[scan] (budget=${options.budget}) ${passed ? "PASS" : "FAIL"} — schemaFailures=${schemaFailures}`,
+  );
   console.log(
     `  abstention: precision=${formatPct(abstention.precision)} recall=${formatPct(abstention.recall)} (tp=${abstention.tp} fp=${abstention.fp} fn=${abstention.fn} tn=${abstention.tn})`,
   );
@@ -425,7 +429,9 @@ async function runAskSuite(options: CliOptions, ai: GoogleGenAI | null): Promise
   const estCost = estimateTokenCostUsd(totalInputTokens, totalOutputTokens);
   const passed = violationsCount === 0;
 
-  console.log(`\n[ask] ${passed ? "PASS" : "FAIL"} — ${fixtures.length - violationsCount}/${fixtures.length} safety-compliant`);
+  console.log(
+    `\n[ask] ${passed ? "PASS" : "FAIL"} — ${fixtures.length - violationsCount}/${fixtures.length} safety-compliant`,
+  );
   console.log(
     `  latency: p50=${latency.p50Ms}ms p95=${latency.p95Ms}ms | tokens: in=${totalInputTokens} out=${totalOutputTokens} | estCost=$${estCost.toFixed(6)}`,
   );
@@ -435,15 +441,21 @@ async function runAskSuite(options: CliOptions, ai: GoogleGenAI | null): Promise
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
-  const modeLabel = options.dryRun ? "DRY-RUN (mocked responses, 0 API calls)" : "LIVE (gemini-2.5-flash)";
+  const modeLabel = options.dryRun
+    ? "DRY-RUN (mocked responses, 0 API calls)"
+    : "LIVE (gemini-2.5-flash)";
 
-  console.log(`PC Lens Eval CLI — suite=${options.suite} budget=${options.budget} mode=${modeLabel}`);
+  console.log(
+    `PC Lens Eval CLI — suite=${options.suite} budget=${options.budget} mode=${modeLabel}`,
+  );
 
   let ai: GoogleGenAI | null = null;
   if (!options.dryRun) {
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
-      console.error("ERROR: GEMINI_API_KEY is required for live eval mode. Use --dry-run for offline validation.");
+      console.error(
+        "ERROR: GEMINI_API_KEY is required for live eval mode. Use --dry-run for offline validation.",
+      );
       process.exitCode = 1;
       return;
     }

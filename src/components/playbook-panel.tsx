@@ -141,7 +141,9 @@ export function PlaybookPanel() {
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm font-medium text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
             >
               <span>
-                {isLastStep ? "Still no display → View hand-off card" : "Still no display → Next check"}
+                {isLastStep
+                  ? "Still no display → View hand-off card"
+                  : "Still no display → Next check"}
               </span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
